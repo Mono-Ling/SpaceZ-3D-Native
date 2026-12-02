@@ -1,0 +1,24 @@
+{
+  "files.encoding": "utf8",
+  // .bat 必须是 CRLF：cmd 按字节偏移定位 label，行尾混杂会让 goto 跳错位置
+  "files.eol": "\r\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+  // 构建树不参与搜索/资源管理器展示，但不要用 **/*.obj 这类通配去藏文件
+  "files.exclude": {
+    ".build": true,
+    ".vs": true
+  },
+  "search.exclude": {
+    ".build": true,
+    ".vs": true
+  },
+
+  // CMake Tools 与本工程的 .tools\build.bat 共用同一个构建目录，
+  // 但以脚本为准：不让插件在打开工程时用别的 generator 先占住 .build 的缓存。
+  "cmake.buildDirectory": "${workspaceFolder}/.build",
+  "cmake.configureOnOpen": false,
+
+  "C_Cpp.default.includePath": ["${workspaceFolder}/**"]
+}

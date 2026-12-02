@@ -1,0 +1,53 @@
+{
+  // 真正的构建逻辑在 .tools\build.bat，这里只做转调，避免两处配置漂移。
+  // 用 cmd /d /c 而不是直接写 bat 路径，免得受默认终端（PowerShell）影响。
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "构建 Debug",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "debug"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$msvc"],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "构建 Release",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "release"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$msvc"],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "构建 RelWithDebInfo",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "relwithdebinfo"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$msvc"],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "清理产物",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "clean"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "彻底删除 .build",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "wipe"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    }
+  ]
+}

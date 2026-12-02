@@ -1,0 +1,41 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "MSVC x64",
+      // 与 CMake 的默认工具集保持一致。换 VS 版本或工具集后这一行要跟着改。
+      "compilerPath": "C:/Program Files/Microsoft Visual Studio/18/Insiders/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe",
+      "compilerArgs": [
+        "/std:c++20",
+        "/utf-8",
+        "/permissive-",
+        "/Zc:__cplusplus",
+        "/Zc:preprocessor",
+        "/arch:AVX2",
+        "/I${workspaceFolder}"
+      ],
+      // 以工程根为基准，这样 #include <Core/Math/Vec3.h> 才能解析
+      "includePath": ["${workspaceFolder}/**"],
+      // 这几个宏由 cmake/SpaceZSimd.cmake 在构建时注入，这里是对 AVX2 默认基线的镜像，
+      // 只为 IntelliSense 判分支用；改了 SPACEZ_SIMD 后同步一下即可（影响仅限编辑器提示）。
+      "defines": [
+        "_DEBUG",
+        "NOMINMAX",
+        "WIN32_LEAN_AND_MEAN",
+        "_CRT_SECURE_NO_WARNINGS",
+        "UNICODE",
+        "_UNICODE",
+        "SPACEZ_SIMD_LEVEL=30",
+        "SPACEZ_SIMD_TOKEN=AVX2",
+        "SPACEZ_SIMD_LEVEL_AVX2=30",
+        "SPACEZ_SIMD_LEVEL_AVX512=40",
+        "SPACEZ_HAS_SSE2=1",
+        "SPACEZ_HAS_AVX=1",
+        "SPACEZ_HAS_AVX2=1"
+      ],
+      "cStandard": "c17",
+      "cppStandard": "c++20",
+      "intelliSenseMode": "windows-msvc-x64"
+    }
+  ]
+}
