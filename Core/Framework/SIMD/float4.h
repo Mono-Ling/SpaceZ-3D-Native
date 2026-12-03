@@ -1,7 +1,7 @@
 #pragma once
 #include <Core/Framework/SIMD/SIMD.h>
 
-namespace SpaceZ_3D
+namespace SpaceZ_3D::SIMD
 {
 #pragma region  X86
 #ifdef SIMD_X86

@@ -2,7 +2,7 @@
 #include <Core/Framework/SIMD/float4.h>
 #include <cstdint>
 
-namespace SpaceZ_3D
+namespace SpaceZ_3D::SIMD
 {
     struct alignas(16) float4x4
     {
@@ -13,6 +13,8 @@ namespace SpaceZ_3D
             for(int i = 0; i < 4; i++)
                 columns[i] = Set();
         }
+        float4x4(float4 a, float4 b, float4 c, float4 d)
+        : columns{ a, b, c, d} {}
         explicit float4x4(const float arr[4][4])
         {
             if(!arr)
@@ -43,7 +45,6 @@ namespace SpaceZ_3D
             m.columns[3] = MoveHighLow(t3, t1);
             return m;
         }
-        inline void TransposeSelf() { *this = Transpose(); }
     };
 
     inline float4 operator*(float4x4 m, float4 v)

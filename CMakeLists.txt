@@ -1,9 +1,6 @@
 # ==============================================================================
 # SpaceZ-3D-Native
 #
-# 本工程是 Unity 工程根（..\）下的原生 C++ 子工程，与 Assets\ 同级，位于
-# Assets 之外，因此 Unity 不会扫描它，不会为任何源文件生成 .meta。
-#
 # 目录约定
 #   Core\     平台无关的核心代码，递归收集，编成静态库 SpaceZ_Core
 #   Debug\    调试/控制台入口，递归收集，与 SpaceZ_Core 链接成 .exe
@@ -117,6 +114,30 @@ option(SPACEZ_FAST_MATH
 
 option(SPACEZ_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
+# ------------------------------------------------------------------------------
+# 跨翻译单元内联（LTO / MSVC 的 /GL + /LTCG）
+#
+#   Vector3 / Vector4 / Matrix4x4 的运算符都定义在 .cpp 里，不开 LTO 时
+#   「a + b」是一次真实函数调用加一次 16 字节栈往返：实测 10.8 ns/op，
+#   同一算式写成内联标量是 0.4 ns/op（27 倍）。开了 LTO 这两者才等价。
+#
+#   只作用于优化配置。Debug 刻意不开：/GL 会把短函数整体折掉，
+#   断点与调用栈随之消失，得不偿失。
+# ------------------------------------------------------------------------------
+option(SPACEZ_LTO
+       "Enable whole-program optimization (/GL + /LTCG) in optimized configs, for cross-TU inlining." ON)
+
+set(SPACEZ_IPO_SUPPORTED OFF)
+if(SPACEZ_LTO)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT SPACEZ_IPO_SUPPORTED OUTPUT _ipo_msg LANGUAGES CXX)
+    if(NOT SPACEZ_IPO_SUPPORTED)
+        message(WARNING
+                "SPACEZ_LTO=ON but this toolchain does not support IPO (${_ipo_msg}); "
+                "cross-TU inlining stays off. Pass -DSPACEZ_LTO=OFF to silence this.")
+    endif()
+endif()
+
 if(MSVC)
     target_compile_options(SpaceZ_BuildOptions INTERFACE
         /utf-8                  # 源码是 UTF-8（含中文注释），必须显式告诉 cl
@@ -187,6 +208,21 @@ if(MSVC)
         COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/pdb")
 endif()
 
+# ------------------------------------------------------------------------------
+# LTO：必须同时作用在 SpaceZ_Core 与 exe 上
+#   /GL 编译出的 obj 里只有 IL、没有机器码，跨模块内联只在链接期发生。
+#   任何一边漏掉，链接器都会照常产出 exe，只是内联静默不发生——所以两个目标
+#   一起设，不做条件拆分。静态库的 /GL 与 exe 的 /LTCG 由 CMake 按目标类型补全
+#   （实测 Release 下：Vector3.cpp 编译行带 /O2 /Ob2 /GL，链接行带 /LTCG:incremental）。
+# ------------------------------------------------------------------------------
+if(SPACEZ_LTO AND SPACEZ_IPO_SUPPORTED)
+    set_target_properties(SpaceZ_Core SpaceZ-3D-Native PROPERTIES
+        INTERPROCEDURAL_OPTIMIZATION_DEBUG          OFF
+        INTERPROCEDURAL_OPTIMIZATION_RELEASE        ON
+        INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON
+        INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL     ON)
+endif()
+
 # 双击 .build\SpaceZ3DNative.sln 时默认启动项就是控制台程序
 set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
              PROPERTY VS_STARTUP_PROJECT SpaceZ-3D-Native)
@@ -199,4 +235,9 @@ message(STATUS "build tree   : ${CMAKE_BINARY_DIR}")
 message(STATUS "generator    : ${CMAKE_GENERATOR} (${CMAKE_GENERATOR_PLATFORM})")
 message(STATUS "Core  sources: ${_core_count}  -> lib/<Config>/SpaceZ_Core.lib")
 message(STATUS "Debug sources: ${_debug_count}  -> bin/<Config>/SpaceZ-3D-Native.exe")
+if(SPACEZ_LTO AND SPACEZ_IPO_SUPPORTED)
+    message(STATUS "LTO          : ON  (/GL + /LTCG) for Release/MinSizeRel/RelWithDebInfo only")
+else()
+    message(STATUS "LTO          : OFF (Vector3 operators stay out-of-line, no cross-TU inlining)")
+endif()
 message(STATUS "---------------------------------------------------------------")
