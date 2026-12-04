@@ -57,4 +57,6 @@ namespace SpaceZ_3D::Math
     Vector3 Min<Vector3>(const Vector3& a, const Vector3& b);
     template<>
     Vector3 Max<Vector3>(const Vector3& a, const Vector3& b);
+    template<>
+    bool Near(const Vector3& a, const Vector3& b, float eps);
 }

@@ -1,6 +1,7 @@
 #pragma once
 #include <Core/Framework/Math/Vector3.h>
 #include <Core/Framework/SIMD/float4.h>
+#include <Core/Framework/Math/Math.h>
 
 namespace SpaceZ_3D::Math
 {
@@ -40,4 +41,7 @@ namespace SpaceZ_3D::Math
 
     float Dot(const Vector4& a, const Vector4& b);
     Vector4 DotGroup(const Vector4 group[4], const Vector4& vec);
+
+    template<>
+    bool Near(const Vector4& a, const Vector4& b, float eps);
 }

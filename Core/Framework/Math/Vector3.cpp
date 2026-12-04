@@ -76,9 +76,7 @@ namespace SpaceZ_3D::Math
 
     bool operator==(const Vector3& a, const Vector3& b)
     {
-        return Near(a.x, b.x)
-            && Near(a.y, b.y)
-            && Near(a.z, b.z);
+        return Near(a, b);
     }
     bool operator!=(const Vector3& a, const Vector3& b)
     {
@@ -146,14 +144,14 @@ namespace SpaceZ_3D::Math
     }
     float PointToLineDistance(const Vector3& point, const Vector3& a, const Vector3& b)
     {
-        if(a == b)
+        if(Near(a, b))
             return Distance(point, a);
         auto AB = b - a;
         return Cross(point - a, AB).Length() / AB.Length();
     }
     float PointToLineSegDistance(const Vector3& point, const Vector3& a, const Vector3& b)
     {
-        if(a == b)
+        if(Near(a, b))
             return Distance(point, a);
         auto AB = b - a;
         if(LessNear(Dot(point - a, AB), 0.0f))
@@ -182,5 +180,12 @@ namespace SpaceZ_3D::Math
             Max(a.y, b.y),
             Max(a.z, b.z),
         };
+    }
+    template<>
+    bool Near(const Vector3& a, const Vector3& b, float eps)
+    {
+        return Near(a.x, b.x, eps)
+            && Near(a.y, b.y, eps)
+            && Near(a.z, b.z, eps);
     }
 }

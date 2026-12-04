@@ -59,6 +59,9 @@ namespace SpaceZ_3D::Math
     }
     constexpr T Lerp(const T& a, const T& b, float n);
 
+    template<typename T>
+    bool Near(const T& a, const T& b, float eps = Epsilon) = delete;
+
 #pragma region 浮点比较
     template<typename T>
     requires std::floating_point<T>

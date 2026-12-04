@@ -30,10 +30,7 @@ namespace SpaceZ_3D::Math
 
     bool operator==(const Vector4& a, const Vector4& b)
     {
-        return Near(a.Value<0>(), b.Value<0>())
-            && Near(a.Value<1>(), b.Value<1>())
-            && Near(a.Value<2>(), b.Value<2>())
-            && Near(a.Value<3>(), b.Value<3>());
+        return Near(a, b);
     }
     bool operator!=(const Vector4& a, const Vector4& b)
     {
@@ -75,5 +72,14 @@ namespace SpaceZ_3D::Math
             static_cast<float4>(group[3])
         };
         return Vector4(m * static_cast<float4>(vec));
+    }
+
+    template<>
+    bool Near(const Vector4& a, const Vector4& b, float eps)
+    {
+        return Near(a.Value<0>(), b.Value<0>(), eps)
+            && Near(a.Value<1>(), b.Value<1>(), eps)
+            && Near(a.Value<2>(), b.Value<2>(), eps)
+            && Near(a.Value<3>(), b.Value<3>(), eps);
     }
 }

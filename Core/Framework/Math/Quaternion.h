@@ -15,13 +15,6 @@ namespace SpaceZ_3D::Math
 
         Quaternion operator-() const;
         Matrix4x4 ToMatrix() const;
-        // 反解欧拉角（弧度），与 explicit Quaternion(const Vector3&) 互逆。
-        // 旋转顺序固定为 R = Ry·Rx·Rz（等价 Unity 的 ZXY）。
-        // 返回值区间：x ∈ [-π/2, π/2]，y、z ∈ (-π, π]。
-        // 万向锁（|x| 与 90° 相差 0.03° 以内）时约定 z = 0、由 y 承担全部偏航，
-        // 此时返回的角与输入不是同一组但代表同一旋转。
-        // 精度：远离万向锁时往返偏差 < 2e-4°；锁死邻域内最坏 0.04°（y/z 分量本身病态，
-        // 需要稳定的分量值请在调用侧自行对 x 吸附）。
         Vector3 ToEuler() const;
         float Length() const;
         float SqrLength() const;
