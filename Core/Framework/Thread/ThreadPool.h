@@ -1,0 +1,31 @@
+#pragma once
+#include <vector>
+#include <queue>
+#include <functional>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <stop_token>
+
+namespace SpaceZ_3D::Thread
+{
+    class ThreadPool
+    {
+        std::stop_source _src;
+        std::queue<std::function<void()>> _tasks;
+        std::condition_variable _condition;
+        std::mutex _lock;
+        std::vector<std::jthread> _workers;
+
+    public:
+        explicit ThreadPool(std::size_t thread = 4);
+        ~ThreadPool();
+
+        void Run(const std::function<void()>& task);
+        void Run(std::function<void()>&& task);
+
+    private:
+        void ThreadFunc(std::stop_token token);
+        void Stop();
+    };
+}
