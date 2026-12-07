@@ -1,6 +1,7 @@
 #pragma once
 #include <Core/Framework/Math/Math.h>
 #include <Core/Framework/SIMD/float4.h>
+#include <Core/Framework/Debug/ToString.h>
 
 namespace SpaceZ_3D::Math
 {
@@ -59,4 +60,9 @@ namespace SpaceZ_3D::Math
     Vector3 Max<Vector3>(const Vector3& a, const Vector3& b);
     template<>
     bool Near(const Vector3& a, const Vector3& b, float eps);
+}
+namespace SpaceZ_3D
+{
+    template<>
+    string ToString<Math::Vector3>(const Math::Vector3& value);
 }

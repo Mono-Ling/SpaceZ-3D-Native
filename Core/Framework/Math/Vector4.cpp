@@ -83,3 +83,14 @@ namespace SpaceZ_3D::Math
             && Near(a.Value<3>(), b.Value<3>(), eps);
     }
 }
+namespace SpaceZ_3D
+{
+    template<>
+    string ToString<Math::Vector4>(const Math::Vector4& value)
+    {
+        return StringFormat("(", value.Value<0>(), ",",
+                                 value.Value<1>(), ",",
+                                 value.Value<2>(), ",",
+                                 value.Value<3>(), ")");
+    }
+}

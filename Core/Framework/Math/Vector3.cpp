@@ -189,3 +189,11 @@ namespace SpaceZ_3D::Math
             && Near(a.z, b.z, eps);
     }
 }
+namespace SpaceZ_3D
+{
+    template<>
+    string ToString<Math::Vector3>(const Math::Vector3& value)
+    {
+        return StringFormat("(", value.x, ",", value.y, ",", value.z, ")");
+    }
+}

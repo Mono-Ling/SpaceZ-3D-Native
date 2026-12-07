@@ -1,6 +1,7 @@
 #pragma once
 #include <Core/Framework/Math/Vector4.h>
 #include <Core/Framework/SIMD/float4x4.h>
+#include <Core/Framework/Debug/ToString.h>
 
 namespace SpaceZ_3D::Math
 {
@@ -43,4 +44,9 @@ namespace SpaceZ_3D::Math
 
     Matrix4x4 operator*(const Matrix4x4& a, const Matrix4x4& b);
     Vector4 operator*(const Matrix4x4& m, const Vector4& v);
+}
+namespace SpaceZ_3D
+{
+    template<>
+    string ToString<Math::Matrix4x4>(const Math::Matrix4x4& value);
 }

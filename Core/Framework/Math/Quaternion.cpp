@@ -147,3 +147,14 @@ namespace SpaceZ_3D::Math
         return 2.0f * Acos(d);
     }
 }
+namespace SpaceZ_3D
+{
+    template<>
+    string ToString<Math::Quaternion>(const Math::Quaternion& value)
+    {
+        return StringFormat("(", value.x, ",",
+                                 value.y, ",",
+                                 value.z, ",",
+                                 value.w, ")");
+    }
+}

@@ -1,6 +1,7 @@
 #pragma once
 #include <Core/Framework/Math/Vector3.h>
 #include <Core/Framework/Math/Matrix4x4.h>
+#include <Core/Framework/Debug/ToString.h>
 
 namespace SpaceZ_3D::Math
 {
@@ -36,4 +37,9 @@ namespace SpaceZ_3D::Math
 
     float Dot(const Quaternion& a, const Quaternion& b);
     float Angle(const Quaternion& a, const Quaternion& b);
+}
+namespace SpaceZ_3D
+{
+    template<>
+    string ToString<Math::Quaternion>(const Math::Quaternion& value);
 }

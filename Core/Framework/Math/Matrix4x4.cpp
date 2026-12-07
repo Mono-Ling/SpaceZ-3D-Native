@@ -40,3 +40,14 @@ namespace SpaceZ_3D::Math
         return Vector4(static_cast<float4x4>(m) * static_cast<float4>(v));
     }
 }
+namespace SpaceZ_3D
+{
+    template<>
+    string ToString<Math::Matrix4x4>(const Math::Matrix4x4& value)
+    {
+        return StringFormat("[", ToString(Math::Vector4(value.value[0])), ",",
+                                 ToString(Math::Vector4(value.value[1])), ",",
+                                 ToString(Math::Vector4(value.value[2])), ",",
+                                 ToString(Math::Vector4(value.value[3])), "]");
+    }
+}
