@@ -16,7 +16,7 @@ namespace SpaceZ_3D::Memory
     void* MemoryManager::Alloc(size_t size)
     {
         if(!size)
-            return nullptr;
+            size = 1;
         if(size >= SIZE_MAX - 2 * HEADER_SIZE)
             throw bad_alloc();
 
@@ -70,7 +70,11 @@ namespace SpaceZ_3D::Memory
     void* MemoryManager::Alloc(size_t size, align_val_t al)
     {
         if(!size)
-            return nullptr;
+            size = 1;
+
+        if((size_t)al < alignof(void*) || ((size_t)al & ((size_t)al - 1)))
+            throw bad_alloc();
+
         constexpr size_t ptrLength = sizeof(void*);
         size_t align = static_cast<size_t>(al);
         size_t extra = align - 1 + ptrLength;

@@ -31,4 +31,7 @@ namespace SpaceZ_3D::Memory
         if(g_freeFuncPtr)
             g_freeFuncPtr(ptr);
     }
+
+    void EnableDynamicHeap();
+    void DisableDynamicHeap();
 }
