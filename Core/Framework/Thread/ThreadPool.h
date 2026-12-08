@@ -18,14 +18,17 @@ namespace SpaceZ_3D::Thread
         std::vector<std::jthread> _workers;
 
     public:
-        explicit ThreadPool(std::size_t thread = 4);
+        explicit ThreadPool(std::size_t task = 4);
         ~ThreadPool();
 
+        explicit operator bool() const;
+        void Clear();
+        void Reset(std::size_t taskCount);
+        void Join();
         void Run(const std::function<void()>& task);
         void Run(std::function<void()>&& task);
 
     private:
         void ThreadFunc(std::stop_token token);
-        void Stop();
     };
 }
