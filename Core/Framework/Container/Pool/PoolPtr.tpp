@@ -54,6 +54,7 @@ namespace SpaceZ_3D
     void PoolPtr<T>::ReleaseOwn()
     {
         _ptr = nullptr;
+        _pool.reset();
     }
 
     template<typename T>
