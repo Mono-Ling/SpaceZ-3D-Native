@@ -13,6 +13,61 @@ namespace SpaceZ_3D::Math
         return m * Vector4(v, 0.0f);
     }
 
+    Matrix4x4 TranslateMatrix(const Vector3& pos)
+    {
+        Matrix4x4 m;
+        m.value[3][0] = pos.x;
+        m.value[3][1] = pos.y;
+        m.value[3][2] = pos.z;
+        return m;
+    }
+    Matrix4x4 RotateMatrix(const Quaternion& rot)
+    {
+        return rot.ToMatrix();
+    }
+    Matrix4x4 ScaleMatrix(const Vector3& scale)
+    {
+        Matrix4x4 m;
+        m.value[0][0] = scale.x;
+        m.value[1][1] = scale.y;
+        m.value[2][2] = scale.z;
+        return m;
+    }
+    Matrix4x4 TRS(const Vector3& pos, const Quaternion& rot, const Vector3& scale)
+    {
+        auto T = TranslateMatrix(pos);
+        auto R = RotateMatrix(rot);
+        auto S = ScaleMatrix(scale);
+        return T * R * S;
+    }
+    Matrix4x4 InverseTRS(const Vector3& pos, const Quaternion& rot, const Vector3& scale)
+    {
+        auto T = TranslateMatrix(-pos);
+        auto R = RotateMatrix(rot);
+        R.TransposeSelf();
+        Vector3 s
+        {
+            1.0f / Max(scale.x, Epsilon),
+            1.0f / Max(scale.y, Epsilon),
+            1.0f / Max(scale.z, Epsilon),
+        };
+        auto S = ScaleMatrix(s);
+        return S * R * T;
+    }
+    Matrix4x4 TR(const Vector3& pos, const Quaternion& rot)
+    {
+        auto T = TranslateMatrix(pos);
+        auto R = RotateMatrix(rot);
+        return T * R;
+    }
+    Matrix4x4 InverseTR(const Vector3& pos, const Quaternion& rot)
+    {
+        auto T = TranslateMatrix(-pos);
+        auto R = RotateMatrix(rot);
+        R.TransposeSelf();
+        return R * T;
+    }
+
     Vector3 ProjectToPlane(const Vector3& point, const Vector3& origin, const Vector3& normal)
     {
         Vector3 offset = point - origin;
