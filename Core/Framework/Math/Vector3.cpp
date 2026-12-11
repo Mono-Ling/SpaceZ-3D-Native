@@ -24,33 +24,38 @@ namespace SpaceZ_3D::Math
     }
     void Vector3::operator+=(const Vector3& other)
     {
-        x += other.x;
-        y += other.y;
-        z += other.z;
+        *this = (float4)*this + (float4)other;
     }
     void Vector3::operator-=(const Vector3& other)
     {
-        x -= other.x;
-        y -= other.y;
-        z -= other.z;
+        *this = (float4)*this - (float4)other;
     }
     void Vector3::operator*=(float scale)
     {
-        x *= scale;
-        y *= scale;
-        z *= scale;
+        *this = (float4)*this * Set(scale, scale, scale, 0.0f);
+    }
+    void Vector3::operator*=(const Vector3& other)
+    {
+        *this = (float4)*this * (float4)other;
     }
     void Vector3::operator/=(float scale)
     {
         if (Near(scale, 0.0f))
             scale = scale > 0 ? Epsilon : -Epsilon;
-        x /= scale;
-        y /= scale;
-        z /= scale;
+        *this = (float4)*this / Set(scale, scale, scale, 1.0f);
     }
     Vector3 Vector3::operator-() const
     {
         return Vector3(-x, -y, -z);
+    }
+    Vector3& Vector3::operator=(SIMD::float4 vec)
+    {
+        alignas(16) float arr[4];
+        Store(arr, vec);
+        x = arr[0];
+        y = arr[1];
+        z = arr[2];
+        return *this;
     }
 
     float Vector3::Length() const
@@ -97,6 +102,10 @@ namespace SpaceZ_3D::Math
     Vector3 operator*(float scale, const Vector3& v)
     {
         return Vector3(static_cast<float4>(v) * Set(scale));
+    }
+    Vector3 operator*(const Vector3& a, const Vector3& b)
+    {
+        return Vector3((float4)a * (float4)b);
     }
     Vector3 operator/(const Vector3& v, float scale)
     {

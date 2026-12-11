@@ -18,8 +18,10 @@ namespace SpaceZ_3D::Math
         void operator+=(const Vector3& other);
         void operator-=(const Vector3& other);
         void operator*=(float scale);
+        void operator*=(const Vector3& other);
         void operator/=(float scale);
         Vector3 operator-() const;
+        Vector3& operator=(SIMD::float4 vec);
 
         float Length() const;
         float SqrLength() const;
@@ -45,6 +47,7 @@ namespace SpaceZ_3D::Math
     Vector3 operator-(const Vector3& a, const Vector3& b);
     Vector3 operator*(const Vector3& v, float scale);
     Vector3 operator*(float scale, const Vector3& v);
+    Vector3 operator*(const Vector3& a, const Vector3& b);
     Vector3 operator/(const Vector3& v, float scale);
     float Distance(const Vector3& a, const Vector3& b);
     float Dot(const Vector3& a, const Vector3& b);
