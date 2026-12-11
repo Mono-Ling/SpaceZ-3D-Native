@@ -13,6 +13,7 @@ namespace SpaceZ_3D::Math
         constexpr Quaternion(float x, float y, float z, float w)
         : x(x), y(y), z(z), w(w) {}
         explicit Quaternion(const Vector3& eulerAngles);
+        explicit Quaternion(const Matrix4x4& m);
 
         Quaternion operator-() const;
         Matrix4x4 ToMatrix() const;

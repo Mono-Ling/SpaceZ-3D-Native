@@ -2,6 +2,46 @@
 
 namespace SpaceZ_3D::Math
 {
+    namespace
+    {
+        // 单位化；长度过小视为退化，避免除 0
+        bool NormalizeSafe(Vector3& v)
+        {
+            float len = v.Length();
+            if (len < Epsilon)
+                return false;
+            v *= 1.0f / len;
+            return true;
+        }
+
+        // 由矩阵的三个列（含缩放 / 剪切）构造右手正交基，即最近的真旋转。
+        // 依次单位化并正交化，退化轴用叉乘补。
+        bool Orthonormalize(Vector3& c0, Vector3& c1, Vector3& c2)
+        {
+            if (!NormalizeSafe(c0))
+            {
+                // 该轴缩放为 0：由另两列的叉乘补回
+                c0 = Cross(c1, c2);
+                if (!NormalizeSafe(c0))
+                    return false;
+            }
+            // 列 1 只保留垂直于列 0 的分量
+            c1 -= c0 * Dot(c1, c0);
+            if (!NormalizeSafe(c1))
+            {
+                // 列 1 与列 0 共线：由列 2 与列 0 定出
+                c1 = Cross(c2, c0);
+                if (!NormalizeSafe(c1))
+                    return false;
+            }
+            // 列 2 去掉落在列 0、列 1 上的分量；退化为共面时由前两轴叉乘补
+            c2 -= c0 * Dot(c2, c0) + c1 * Dot(c2, c1);
+            if (!NormalizeSafe(c2))
+                c2 = Cross(c0, c1);
+            return true;
+        }
+    }
+
     Quaternion::Quaternion(const Vector3& eulerAngles)
     {
         float hx = eulerAngles.x * 0.5f;
@@ -18,6 +58,77 @@ namespace SpaceZ_3D::Math
 
         // R = Ry·Rx·Rz  <=>  q = qy * qx * qz
         *this = qy * qx * qz;
+    }
+
+    Quaternion::Quaternion(const Matrix4x4& m)
+    {
+        // 只取左上 3x3 的旋转块，第 4 列是平移；列主序：m.value[col][row] == R[row][col]
+        Vector3 c0(m.value[0][0], m.value[0][1], m.value[0][2]);
+        Vector3 c1(m.value[1][0], m.value[1][1], m.value[1][2]);
+        Vector3 c2(m.value[2][0], m.value[2][1], m.value[2][2]);
+
+        // 非均匀缩放：列向量长度即该轴的缩放因子，单位化后即剥掉缩放。
+        // 纯 R*S 时三列本来就正交，单位化可精确还原 R；带剪切时等价于取最近旋转。
+        float s0 = c0.Length(), s1 = c1.Length(), s2 = c2.Length();
+        if (!Orthonormalize(c0, c1, c2))
+        {
+            *this = identity;
+            return;
+        }
+        // 负缩放（镜像）会把基变成左手系：把符号归给缩放最小的轴，
+        // 使结果仍是真旋转，且对原始列的改动最小。
+        // 多轴缩放等长时优先翻索引小的轴，保证结果可预期。
+        if (Dot(c0, Cross(c1, c2)) < 0.0f)
+        {
+            float a0 = Abs(s0), a1 = Abs(s1), a2 = Abs(s2);
+            if (a0 <= a1 * (1.0f + 1.0e-5f) && a0 <= a2 * (1.0f + 1.0e-5f))
+                c0 = -c0;
+            else if (a1 <= a2 * (1.0f + 1.0e-5f))
+                c1 = -c1;
+            else
+                c2 = -c2;
+        }
+
+        float r00 = c0.x, r01 = c1.x, r02 = c2.x;
+        float r10 = c0.y, r11 = c1.y, r12 = c2.y;
+        float r20 = c0.z, r21 = c1.z, r22 = c2.z;
+
+        // Shepperd 法：以 trace 与三条对角线中最大者展开。
+        // 选最大者可保证分母 4*分量 >= 2，不会因小量作除数放大误差。
+        float trace = r00 + r11 + r22;
+        if (trace > 0.0f)
+        {
+            float s = 2.0f * Sqrt(trace + 1.0f);   // s = 4w
+            w = 0.25f * s;
+            x = (r21 - r12) / s;
+            y = (r02 - r20) / s;
+            z = (r10 - r01) / s;
+        }
+        else if (r00 >= r11 && r00 >= r22)
+        {
+            float s = 2.0f * Sqrt(1.0f + r00 - r11 - r22);   // s = 4x
+            w = (r21 - r12) / s;
+            x = 0.25f * s;
+            y = (r01 + r10) / s;
+            z = (r02 + r20) / s;
+        }
+        else if (r11 >= r22)
+        {
+            float s = 2.0f * Sqrt(1.0f + r11 - r00 - r22);   // s = 4y
+            w = (r02 - r20) / s;
+            x = (r01 + r10) / s;
+            y = 0.25f * s;
+            z = (r12 + r21) / s;
+        }
+        else
+        {
+            float s = 2.0f * Sqrt(1.0f + r22 - r00 - r11);   // s = 4z
+            w = (r10 - r01) / s;
+            x = (r02 + r20) / s;
+            y = (r12 + r21) / s;
+            z = 0.25f * s;
+        }
+        *this = Normalized();
     }
 
     Quaternion Quaternion::operator-() const
