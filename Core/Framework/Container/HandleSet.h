@@ -31,7 +31,6 @@ namespace SpaceZ_3D
         HandleSet() = default;
         HandleSet(const HandleSet&) = delete;
         HandleSet(HandleSet&&) = delete;
-        virtual ~HandleSet() = default;
 
         HandleSet& operator=(const HandleSet&) = delete;
         HandleSet& operator=(HandleSet&&) = delete;
