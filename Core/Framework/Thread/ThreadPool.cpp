@@ -21,26 +21,33 @@ namespace SpaceZ_3D::Thread
     {
         return !_workers.empty();
     }
-    void ThreadPool::Clear()
+    void ThreadPool::ClearTask()
     {
-        {
-            lock_guard<mutex> lock(_lock);
-            while (!_tasks.empty())
-                _tasks.pop();
-        }
-        Join();
-        _src = stop_source();
+        lock_guard<mutex> lock(_lock);
+        size_t size = _tasks.size();
+        while (!_tasks.empty())
+            _tasks.pop();
+
+        _runningTasks -= size;
+        if(!_runningTasks)
+            _waitCondition.notify_all();
     }
     void ThreadPool::Reset(size_t taskCount)
     {
-        Clear();
+        ClearTask();
         taskCount = Clamp<size_t>(taskCount, 1, thread::hardware_concurrency());
         if(!taskCount)
             taskCount = 1;
+
+        size_t curr = _workers.size();
+        size_t target = taskCount;
+        if(target <= curr)
+            return;
+        target -= curr;
         try
         {
             _workers.reserve(taskCount);
-            for(size_t i = 0; i < taskCount; i++)
+            for(size_t i = 0; i < target; i++)
                 _workers.emplace_back(jthread(&ThreadPool::ThreadFunc, this, _src.get_token()));
         }
         catch(...)
@@ -57,8 +64,20 @@ namespace SpaceZ_3D::Thread
             lock_guard<mutex> lock(_lock);
             _src.request_stop();
         }
-        _condition.notify_all();
+        _taskCondition.notify_all();
         _workers.clear();
+
+        _src = stop_source();
+    }
+    void ThreadPool::Wait()
+    {
+        if(!*this)
+            return;
+        unique_lock<mutex> lock(_lock);
+        _waitCondition.wait(lock, [&]() -> bool
+        {
+            return _runningTasks == 0;
+        });
     }
     void ThreadPool::Run(const function<void()>& task)
     {
@@ -69,8 +88,9 @@ namespace SpaceZ_3D::Thread
         {
             lock_guard<mutex> lock(_lock);
             _tasks.push(task);
+            _runningTasks++;
         }
-        _condition.notify_one();
+        _taskCondition.notify_one();
     }
     void ThreadPool::Run(function<void()>&& task)
     {
@@ -81,8 +101,9 @@ namespace SpaceZ_3D::Thread
         {
             lock_guard<mutex> lock(_lock);
             _tasks.emplace(move(task));
+            _runningTasks++;
         }
-        _condition.notify_one();
+        _taskCondition.notify_one();
     }
 
     void ThreadPool::ThreadFunc(stop_token token)
@@ -92,7 +113,7 @@ namespace SpaceZ_3D::Thread
             function<void()> task;
 
             unique_lock<mutex> lock(_lock);
-            _condition.wait(lock, [&]() -> bool
+            _taskCondition.wait(lock, [&]() -> bool
             {
                 return token.stop_requested() || !_tasks.empty();
             });
@@ -117,6 +138,10 @@ namespace SpaceZ_3D::Thread
             {
                 Debug::LogError("[ThreadPool] thread runtime unknown error");
             }
+
+            lock.lock();
+            if(--_runningTasks == 0)
+                _waitCondition.notify_all();
         }
     }
 }

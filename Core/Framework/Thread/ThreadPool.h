@@ -12,8 +12,10 @@ namespace SpaceZ_3D::Thread
     class ThreadPool
     {
         std::stop_source _src;
+        std::size_t _runningTasks = 0;
         std::queue<std::function<void()>> _tasks;
-        std::condition_variable _condition;
+        std::condition_variable _taskCondition;
+        std::condition_variable _waitCondition;
         std::mutex _lock;
         std::vector<std::jthread> _workers;
 
@@ -23,9 +25,10 @@ namespace SpaceZ_3D::Thread
         ~ThreadPool();
 
         explicit operator bool() const;
-        void Clear();
+        void ClearTask();
         void Reset(std::size_t taskCount);
         void Join();
+        void Wait();
         void Run(const std::function<void()>& task);
         void Run(std::function<void()>&& task);
 
