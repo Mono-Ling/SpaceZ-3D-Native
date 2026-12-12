@@ -13,8 +13,6 @@ namespace SpaceZ_3D
         void Clear();
         void Add(const Handle<T>& a, const Handle<T>& b);
         bool IsSame(const Handle<T>& a, const Handle<T>& b);
-
-    private:
         Handle<T> FindRoot(const Handle<T>& handle);
     };
 }

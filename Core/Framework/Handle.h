@@ -18,7 +18,7 @@ namespace SpaceZ_3D
 
         template<typename U>
         constexpr explicit Handle(const Handle<U>& other)
-        : _id(other._id), _generation(other._generation) {}
+        : _id(other.Id()), _generation(other.Generation()) {}
 
         constexpr explicit operator bool() const { return _id >= 0; }
         constexpr int Id() const { return _id; }

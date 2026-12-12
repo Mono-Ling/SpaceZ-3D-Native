@@ -1,6 +1,7 @@
 #pragma once
 #include <Core/Framework/Math/Vector3.h>
 #include <Core/Framework/Math/Quaternion.h>
+#include <Core/Framework/Handle.h>
 
 namespace SpaceZ_3D::Solver
 {
@@ -30,4 +31,6 @@ namespace SpaceZ_3D::Solver
         void ApplyPositionImpulse(const Math::Vector3& p);
         void ApplyAngleImpulse(const Math::Vector3& m);
     };
+
+    using SolverBodyHandle = Handle<SolverBody>;
 }

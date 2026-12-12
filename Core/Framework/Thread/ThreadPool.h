@@ -18,7 +18,8 @@ namespace SpaceZ_3D::Thread
         std::vector<std::jthread> _workers;
 
     public:
-        explicit ThreadPool(std::size_t task = 4);
+        ThreadPool() = default;
+        explicit ThreadPool(std::size_t task);
         ~ThreadPool();
 
         explicit operator bool() const;
