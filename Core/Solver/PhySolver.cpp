@@ -139,6 +139,6 @@ namespace SpaceZ_3D::Solver
                             p.ApplyPositionCorrection();
                 });
         }
-        _threadPool.Join();
+        _threadPool.Wait();
     }
 }
