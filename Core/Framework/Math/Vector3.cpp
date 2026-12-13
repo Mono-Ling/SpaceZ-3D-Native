@@ -173,22 +173,12 @@ namespace SpaceZ_3D::Math
     template<>
     Vector3 Min<Vector3>(const Vector3& a, const Vector3& b)
     {
-        return Vector3
-        {
-            Min(a.x, b.x),
-            Min(a.y, b.y),
-            Min(a.z, b.z),
-        };
+        return Vector3(SIMD::Min((float4)a, (float4)b));
     }
     template<>
     Vector3 Max<Vector3>(const Vector3& a, const Vector3& b)
     {
-        return Vector3
-        {
-            Max(a.x, b.x),
-            Max(a.y, b.y),
-            Max(a.z, b.z),
-        };
+        return Vector3(SIMD::Max((float4)a, (float4)b));
     }
     template<>
     bool Near(const Vector3& a, const Vector3& b, float eps)

@@ -41,6 +41,8 @@ namespace SpaceZ_3D::SIMD
     inline float4 operator*(float4 a, float4 b) { return _mm_mul_ps(a, b); }
     inline float4 operator/(float4 a, float4 b) { return _mm_div_ps(a, b); }
     inline float4 Sqrt(float4 vec) { return _mm_sqrt_ps(vec); }
+    inline float4 Min(float4 a, float4 b) { return _mm_min_ps(a, b); }
+    inline float4 Max(float4 a, float4 b) { return _mm_max_ps(a, b); }
     inline float4 FMAdd(float4 a, float4 b, float4 add)
     {
     #if defined(SPACEZ_HAS_AVX2)
@@ -104,6 +106,8 @@ namespace SpaceZ_3D::SIMD
     inline float4 operator*(float4 a, float4 b) { return vmulq_f32(a, b); }
     inline float4 operator/(float4 a, float4 b) { return vdivq_f32(a, b); }
     inline float4 Sqrt(float4 vec) { return vsqrtq_f32(vec); }
+    inline float4 Min(float4 a, float4 b) { return vminq_f32(a, b); }
+    inline float4 Max(float4 a, float4 b) { return vmaxq_f32(a, b); }
     inline float4 FMAdd(float4 a, float4 b, float4 add) { return vfmaq_f32(add, a, b); }
 
     inline float4 UnpackInterleaveLow(float4 a, float4 b) { return vzip1q_f32(a, b); }
