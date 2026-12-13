@@ -123,4 +123,120 @@ namespace SpaceZ_3D::SIMD
 
 #endif
 #pragma endregion
+
+#pragma region FALLBACK
+#ifdef SIMD_FALLBACK
+
+    struct alignas(16) float4
+    {
+        float value[4];
+    };
+
+    inline float4 Load(const float arr[4])
+    {
+        return float4{ { arr[0], arr[1], arr[2], arr[3] } };
+    }
+    inline float4 UnalignLoad(const float arr[4]) { return Load(arr); }
+    inline float4 Set(float a, float b, float c, float d)
+    {
+        return float4{ { a, b, c, d } };
+    }
+    inline float4 Set(float value)
+    {
+        return float4{ { value, value, value, value } };
+    }
+    inline float4 Set()
+    {
+        return float4{ { 0.0f, 0.0f, 0.0f, 0.0f } };
+    }
+
+    inline void Store(float* addr, float4 vec)
+    {
+        if(!addr)
+            return;
+        for(int i = 0; i < 4; i++)
+            addr[i] = vec.value[i];
+    }
+    inline void UnalignStore(float* addr, float4 vec) { Store(addr, vec); }
+
+    template <int LANE>
+    float4 Broadcast(float4 vec) = delete;
+    template <int LANE>
+    requires (LANE >= 0) && (LANE < 4)
+    inline float4 Broadcast(float4 vec)
+    {
+        return Set(vec.value[LANE]);
+    }
+
+    inline float4 operator+(float4 a, float4 b)
+    {
+        float4 ans;
+        for(int i = 0; i < 4; i++)
+            ans.value[i] = a.value[i] + b.value[i];
+        return ans;
+    }
+    inline float4 operator-(float4 a, float4 b)
+    {
+        float4 ans;
+        for(int i = 0; i < 4; i++)
+            ans.value[i] = a.value[i] - b.value[i];
+        return ans;
+    }
+    inline float4 operator*(float4 a, float4 b)
+    {
+        float4 ans;
+        for(int i = 0; i < 4; i++)
+            ans.value[i] = a.value[i] * b.value[i];
+        return ans;
+    }
+    inline float4 operator/(float4 a, float4 b)
+    {
+        float4 ans;
+        for(int i = 0; i < 4; i++)
+            ans.value[i] = a.value[i] / b.value[i];
+        return ans;
+    }
+    inline float4 Sqrt(float4 vec)
+    {
+        float4 ans;
+        for(int i = 0; i < 4; i++)
+            ans.value[i] = std::sqrt(vec.value[i]);
+        return ans;
+    }
+
+    inline float4 Min(float4 a, float4 b)
+    {
+        float4 ans;
+        for(int i = 0; i < 4; i++)
+            ans.value[i] = a.value[i] < b.value[i] ? a.value[i] : b.value[i];
+        return ans;
+    }
+    inline float4 Max(float4 a, float4 b)
+    {
+        float4 ans;
+        for(int i = 0; i < 4; i++)
+            ans.value[i] = a.value[i] > b.value[i] ? a.value[i] : b.value[i];
+        return ans;
+    }
+    inline float4 FMAdd(float4 a, float4 b, float4 add) { return a * b + add; }
+
+    inline float4 UnpackInterleaveHigh(float4 a, float4 b)
+    {
+        return float4{ { a.value[2], b.value[2], a.value[3], b.value[3] } };
+    }
+    inline float4 UnpackInterleaveLow(float4 a, float4 b)
+    {
+        return float4{ { a.value[0], b.value[0], a.value[1], b.value[1] } };
+    }
+    inline float4 MoveLowHigh(float4 a, float4 b)
+    {
+        return float4{ { a.value[0], a.value[1], b.value[0], b.value[1] } };
+    }
+    inline float4 MoveHighLow(float4 a, float4 b)
+    {
+        return float4{ { b.value[2], b.value[3], a.value[2], a.value[3] } };
+    }
+
+#endif
+#pragma endregion
 }
