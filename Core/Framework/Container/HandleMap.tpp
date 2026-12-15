@@ -1,5 +1,5 @@
 #pragma once
-#include <Core/Framework/Container/HandleSet.h>
+#include <Core/Framework/Container/HandleMap.h>
 #include <stdexcept>
 
 namespace SpaceZ_3D
@@ -12,21 +12,21 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    std::size_t HandleSet<T, Ptr, Getter>::Capacity() const
+    std::size_t HandleMap<T, Ptr, Getter>::Capacity() const
     {
         return _set.size();
     }
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    void HandleSet<T, Ptr, Getter>::Clear()
+    void HandleMap<T, Ptr, Getter>::Clear()
     {
         _set.clear();
     }
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    bool HandleSet<T, Ptr, Getter>::Contains(const Handle<T>& handle) const
+    bool HandleMap<T, Ptr, Getter>::Contains(const Handle<T>& handle) const
     {
         if(!handle)
             return false;
@@ -38,7 +38,7 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    bool HandleSet<T, Ptr, Getter>::TryAdd(const Handle<T>& handle , Ptr&& ptr)
+    bool HandleMap<T, Ptr, Getter>::TryAdd(const Handle<T>& handle , Ptr&& ptr)
     {
         if(!IsFree(handle))
             return false;
@@ -55,7 +55,7 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    bool HandleSet<T, Ptr, Getter>::TryRemove(const Handle<T>& handle)
+    bool HandleMap<T, Ptr, Getter>::TryRemove(const Handle<T>& handle)
     {
         if(!Contains(handle))
             return false;
@@ -69,7 +69,7 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    bool HandleSet<T, Ptr, Getter>::TryGet(const Handle<T>& handle, T*& ptr) const
+    bool HandleMap<T, Ptr, Getter>::TryGet(const Handle<T>& handle, T*& ptr) const
     {
         ptr = nullptr;
         if(!Contains(handle))
@@ -82,7 +82,7 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    T& HandleSet<T, Ptr, Getter>::operator[](const Handle<T>& handle)
+    T& HandleMap<T, Ptr, Getter>::operator[](const Handle<T>& handle)
     {
         if(!Contains(handle))
             throw std::runtime_error("[HandleSet] invalid handle");
@@ -94,7 +94,7 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    const T& HandleSet<T, Ptr, Getter>::operator[](const Handle<T>& handle) const
+    const T& HandleMap<T, Ptr, Getter>::operator[](const Handle<T>& handle) const
     {
         if(!Contains(handle))
             throw std::runtime_error("[HandleSet] invalid handle");
@@ -106,7 +106,7 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    void HandleSet<T, Ptr, Getter>::ForEach(const std::function<void(const Handle<T>&, T&)>& func)
+    void HandleMap<T, Ptr, Getter>::ForEach(const std::function<void(const Handle<T>&, T&)>& func)
     {
         for(auto& p : _set)
         {
@@ -122,7 +122,7 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr, typename Getter>
     requires PtrGetter<T, Ptr, Getter>
-    bool HandleSet<T, Ptr, Getter>::IsFree(const Handle<T>& handle) const
+    bool HandleMap<T, Ptr, Getter>::IsFree(const Handle<T>& handle) const
     {
         if(!handle)
             return false;

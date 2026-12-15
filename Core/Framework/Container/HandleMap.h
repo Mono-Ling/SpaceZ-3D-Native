@@ -23,17 +23,17 @@ namespace SpaceZ_3D
 
     template<typename T, typename Ptr = std::unique_ptr<T>, typename Getter = UniquePtrGetter<T>>
     requires PtrGetter<T, Ptr, Getter>
-    class HandleSet
+    class HandleMap
     {
         std::vector<std::pair<Handle<T>, Ptr>> _set;
 
     public:
-        HandleSet() = default;
-        HandleSet(const HandleSet&) = delete;
-        HandleSet(HandleSet&&) = delete;
+        HandleMap() = default;
+        HandleMap(const HandleMap&) = delete;
+        HandleMap(HandleMap&&) = delete;
 
-        HandleSet& operator=(const HandleSet&) = delete;
-        HandleSet& operator=(HandleSet&&) = delete;
+        HandleMap& operator=(const HandleMap&) = delete;
+        HandleMap& operator=(HandleMap&&) = delete;
 
         std::size_t Capacity() const;
         void Clear();
@@ -49,4 +49,4 @@ namespace SpaceZ_3D
         bool IsFree(const Handle<T>& handle) const;
     };
 }
-#include <Core/Framework/Container/HandleSet.tpp>
+#include <Core/Framework/Container/HandleMap.tpp>

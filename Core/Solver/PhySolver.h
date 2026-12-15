@@ -5,7 +5,7 @@
 #include <Core/Solver/SolveCollisionReq.h>
 #include <Core/Solver/IslandDivideReq.h>
 #include <Core/Framework/Container/Pool.h>
-#include <Core/Framework/Container/HandleSet.h>
+#include <Core/Framework/Container/HandleMap.h>
 #include <Core/Framework/Thread/ThreadPool.h>
 #include <memory>
 #include <vector>
@@ -18,7 +18,7 @@ namespace SpaceZ_3D::Solver
     {
         std::size_t _iteration;
         std::shared_ptr<ObjectPool<SolverBody>> _solverBodyPool;
-        HandleSet<SolverBody, PoolPtr<SolverBody>, PoolPtrGetter<SolverBody>> _dynamicBodies;
+        HandleMap<SolverBody, PoolPtr<SolverBody>, PoolPtrGetter<SolverBody>> _dynamicBodies;
         std::vector<PoolPtr<SolverBody>> _staticBodies;
         IslandDivider _divider;
         Thread::ThreadPool _threadPool;
