@@ -1,6 +1,6 @@
 #include <Core/Collision/Convex/Box.h>
 #include <Core/Framework/Math/Math.h>
-#include <algorithm>
+#include <utility>
 using namespace SpaceZ_3D::Math;
 using namespace std;
 

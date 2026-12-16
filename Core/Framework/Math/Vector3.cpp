@@ -113,6 +113,15 @@ namespace SpaceZ_3D::Math
             scale = scale > 0 ? Epsilon : -Epsilon;
         return Vector3(static_cast<float4>(v) / Set(scale));
     }
+    Vector3 operator/(float scale, const Vector3& v)
+    {
+        return Vector3
+        {
+            scale / Max(v.x, Epsilon),
+            scale / Max(v.y, Epsilon),
+            scale / Max(v.z, Epsilon),
+        };
+    }
     float Distance(const Vector3& a, const Vector3& b)
     {
         return (b - a).Length();

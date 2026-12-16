@@ -68,6 +68,22 @@ namespace SpaceZ_3D::Math
         return R * T;
     }
 
+    Vector3 DecomposeTranslation(const Matrix4x4& m)
+    {
+        return Vector3(m.value[3][0], m.value[3][1], m.value[3][2]);
+    }
+    Quaternion DecomposeRotation(const Matrix4x4& m)
+    {
+        return Quaternion(m);
+    }
+    Vector3 DecomposeScale(const Matrix4x4& m)
+    {
+        Vector3 c0(m.value[0][0], m.value[0][1], m.value[0][2]);
+        Vector3 c1(m.value[1][0], m.value[1][1], m.value[1][2]);
+        Vector3 c2(m.value[2][0], m.value[2][1], m.value[2][2]);
+        return Vector3(c0.Length(), c1.Length(), c2.Length());
+    }
+
     Vector3 ProjectToPlane(const Vector3& point, const Vector3& origin, const Vector3& normal)
     {
         Vector3 offset = point - origin;

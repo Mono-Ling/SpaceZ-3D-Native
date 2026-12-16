@@ -266,13 +266,13 @@ namespace SpaceZ_3D::Collision
         auto ABDn = GetNormal(A, B, D);
         auto ACDn = GetNormal(A, C, D);
         auto BCDn = GetNormal(B, C, D);
-        if(Dot(ABCn, A - D) > 0.0f)
+        if(GreaterNear(Dot(ABCn, A - D), 0.0f))
             return false;
-        if(Dot(ABDn, A - C) > 0.0f)
+        if(GreaterNear(Dot(ABDn, A - C), 0.0f))
             return false;
-        if(Dot(ACDn, A - B) > 0.0f)
+        if(GreaterNear(Dot(ACDn, A - B), 0.0f))
             return false;
-        if(Dot(BCDn, B - A) > 0.0f)
+        if(GreaterNear(Dot(BCDn, B - A), 0.0f))
             return false;
         return true;
     }
@@ -324,13 +324,13 @@ namespace SpaceZ_3D::Collision
         auto ABDn = GetNormal(A, B, D);
         auto ACDn = GetNormal(A, C, D);
         auto BCDn = GetNormal(B, C, D);
-        if(Dot(ABCn, A - D) > 0.0f)
+        if(GreaterNear(Dot(ABCn, A - D), 0.0f))
             return TriangleUpdateDir(A, B, C);
-        if(Dot(ABDn, A - C) > 0.0f)
+        if(GreaterNear(Dot(ABDn, A - C), 0.0f))
             return TriangleUpdateDir(A, B, D);
-        if(Dot(ACDn, A - B) > 0.0f)
+        if(GreaterNear(Dot(ACDn, A - B), 0.0f))
             return TriangleUpdateDir(A, C, D);
-        if(Dot(BCDn, B - A) > 0.0f)
+        if(GreaterNear(Dot(BCDn, B - A), 0.0f))
             return TriangleUpdateDir(B, C, D);
         return Vector3::zero;
     }
