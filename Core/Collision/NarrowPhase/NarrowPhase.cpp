@@ -1,4 +1,3 @@
-#pragma once
 #include <Core/Collision/NarrowPhase/NarrowPhase.h>
 #include <Core/Collision/Geometry/Polyhedron.h>
 using namespace SpaceZ_3D::Math;
