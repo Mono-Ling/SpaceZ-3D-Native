@@ -41,13 +41,13 @@ namespace SpaceZ_3D::Collision
         }
         inline void Step(const Math::Vector3& dt, const Math::Quaternion& dr)
         {
-            Math::Vector3 scale = Math::DecomposeScale(_local2world);
-            Math::Matrix4x4 invS = Math::ScaleMatrix(1.0f / scale);
-            Math::Matrix4x4 S = Math::ScaleMatrix(scale);
+            Math::Vector3 pos = Math::DecomposeTranslation(_local2world);
+            Math::Matrix4x4 invT = Math::TranslateMatrix(-pos);
+            Math::Matrix4x4 T = Math::TranslateMatrix(pos);
 
-            //  deltaT * T * R * deltaR * S
-            Math::Matrix4x4 TR = _local2world * invS;
-            _local2world = Math::TranslateMatrix(dt) * TR * Math::RotateMatrix(dr) * S;
+            //  deltaT * T * deltaR * RS
+            Math::Matrix4x4 RS = invT * _local2world;
+            _local2world = Math::TranslateMatrix(dt) * T * Math::RotateMatrix(dr) * RS;
         }
     };
 }

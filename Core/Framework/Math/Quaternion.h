@@ -12,7 +12,8 @@ namespace SpaceZ_3D::Math
         constexpr Quaternion() : x(0.0f), y(0.0f), z(0.0f), w(1.0f) {}
         constexpr Quaternion(float x, float y, float z, float w)
         : x(x), y(y), z(z), w(w) {}
-        explicit Quaternion(const Vector3& eulerAngles);
+        // 旋转向量：方向为旋转轴，模长为旋转角（弧度）
+        explicit Quaternion(const Vector3& rotationVector);
         explicit Quaternion(const Matrix4x4& m);
 
         Quaternion operator-() const;

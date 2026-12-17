@@ -42,22 +42,27 @@ namespace SpaceZ_3D::Math
         }
     }
 
-    Quaternion::Quaternion(const Vector3& eulerAngles)
+    Quaternion::Quaternion(const Vector3& rotationVector)
     {
-        float hx = eulerAngles.x * 0.5f;
-        float hy = eulerAngles.y * 0.5f;
-        float hz = eulerAngles.z * 0.5f;
+        // 旋转向量：方向为旋转轴 u，模长为旋转角 θ（弧度）
+        // q = (u * sin(θ/2), cos(θ/2)) = (r * sin(θ/2) / θ, cos(θ/2))
+        float angle = rotationVector.Length();
+        if (angle < Epsilon)
+        {
+            // 小角度极限 sin(θ/2)/θ → 1/2；同时也覆盖零向量（返回 identity）
+            x = rotationVector.x * 0.5f;
+            y = rotationVector.y * 0.5f;
+            z = rotationVector.z * 0.5f;
+            w = 1.0f;
+            return;
+        }
 
-        float sx = Sin(hx), cx = Cos(hx);
-        float sy = Sin(hy), cy = Cos(hy);
-        float sz = Sin(hz), cz = Cos(hz);
-
-        Quaternion qx(sx, 0.0f, 0.0f, cx);
-        Quaternion qy(0.0f, sy, 0.0f, cy);
-        Quaternion qz(0.0f, 0.0f, sz, cz);
-
-        // R = Ry·Rx·Rz  <=>  q = qy * qx * qz
-        *this = qy * qx * qz;
+        float half = angle * 0.5f;
+        float s = Sin(half) / angle;
+        x = rotationVector.x * s;
+        y = rotationVector.y * s;
+        z = rotationVector.z * s;
+        w = Cos(half);
     }
 
     Quaternion::Quaternion(const Matrix4x4& m)
