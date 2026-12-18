@@ -6,7 +6,7 @@ using namespace std;
 
 namespace SpaceZ_3D::Collision
 {
-    std::pair<bool, CollisionInfo> ContinuousDetect(ContinuousConvexState& first, ContinuousConvexState& second, float& time)
+    pair<bool, CollisionInfo> ContinuousDetect(ContinuousConvexState& first, ContinuousConvexState& second, float& time)
     {
         if(!first || !second || LessNear(time, 0.0f))
             return {false, {}};

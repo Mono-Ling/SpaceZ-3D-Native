@@ -46,7 +46,6 @@ namespace SpaceZ_3D::Math
     }
     constexpr T Lerp(const T& a, const T& b, float n)
     {
-        n = Clamp01(n);
         return a + (b - a) * n;
     }
 

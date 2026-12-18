@@ -109,87 +109,108 @@ namespace SpaceZ_3D::Math
             return false;
         return offset.SqrLength() <= dir.SqrLength();
     }
-    bool PlanarIntersectPoint(const Line& a, const Line& b, Vector3& intersect)
+    pair<bool, Vector3> PlanarIntersectPoint(const Line& a, const Line& b, bool limited)
     {
         if(!Coplanar(a.first, a.second, b.first, b.second))
-            return false;
+            return {false, Vector3::zero};
 
         if(Near(a.first, a.second) && Near(b.first, b.second))
             if(Near(a.first, b.first))
-            {
-                intersect = a.first;
-                return true;
-            }
+                return {true, a.first};
             else
-                return false;
+                return {false, Vector3::zero};
 
         if(Near(a.first, a.second))
             if(LinePointIntersect(b, a.first))
-            {
-                intersect = a.first;
-                return true;
-            }
+                return {true, a.first};
             else
-                return false;
+                return {false, Vector3::zero};
 
         if(Near(b.first, b.second))
             if(LinePointIntersect(a, b.first))
-            {
-                intersect = b.first;
-                return true;
-            }
+                return {true, b.first};
             else
-                return false;
+                return {false, Vector3::zero};
 
         Vector3 Adir = a.second - a.first;
         Vector3 Bdir = b.second - b.first;
         Vector3 normal = Cross(Adir, Bdir);
 
         if(Near(normal, Vector3::zero))
-        {
-            if(!IsCollinear(a.first, a.second, b.first))
-                return false;
-            Vector3 dir = a.second - a.first;
-
-            pair<float, float> offsetA
-            {
-                0.0f,
-                dir.Length()
-            };
-            dir = dir.Normalized();
-            pair<float, float> offsetB
-            {
-                Dot(b.first - a.first, dir),
-                Dot(b.second - a.first, dir)
-            };
-
-            if(offsetA.first > offsetA.second)
-                swap(offsetA.first, offsetA.second);
-            if(offsetB.first > offsetB.second)
-                swap(offsetB.first, offsetB.second);
-
-            if(offsetA.first > offsetB.second || offsetA.second < offsetB.first)
-                return false;
-
-            Line line
-            {
-                Max(offsetA.first, offsetB.first) * dir + a.first,
-                Min(offsetA.second, offsetB.second) * dir + a.first,
-            };
-            intersect = (line.first + line.second) / 2.0f;
-            return true;
-        }
+            return {false, Vector3::zero};
 
         Vector3 offset = b.first - a.first;
         float offsetA = Dot(Cross(offset, Bdir), normal) / normal.SqrLength();
         float offsetB = Dot(Cross(offset, Adir), normal) / normal.SqrLength();
 
-        if(offsetA < 0.0f || offsetA > 1.0f)
-            return false;
-        if(offsetB < 0.0f || offsetB > 1.0f)
-            return false;
+        if(limited)
+        {
+            if(offsetA < 0.0f || offsetA > 1.0f)
+                return {false, Vector3::zero};
+            if(offsetB < 0.0f || offsetB > 1.0f)
+                return {false, Vector3::zero};
+        }
 
-        intersect = Lerp(a.first, a.second, offsetA);
-        return true;
+        return {true, Lerp(a.first, a.second, offsetA)};
+    }
+    pair<bool, Line> ClipSeg(const Line& a, const Line& b)
+    {
+        if(!Coplanar(a.first, a.second, b.first, b.second))
+            return {false, {}};
+
+        if(Near(a.first, a.second) && Near(b.first, b.second))
+            if(Near(a.first, b.first))
+                return {true, {a.first, a.first}};
+            else
+                return {false, {}};
+
+        if(Near(a.first, a.second))
+            if(LinePointIntersect(b, a.first))
+                return {true, {a.first, a.first}};
+            else
+                return {false, {}};
+
+        if(Near(b.first, b.second))
+            if(LinePointIntersect(a, b.first))
+                return {true, {b.first, b.first}};
+            else
+                return {false, {}};
+
+        Vector3 Adir = a.second - a.first;
+        Vector3 Bdir = b.second - b.first;
+        if(!Near(Cross(Adir, Bdir), Vector3::zero))
+            return {false, {}};
+
+        if(!IsCollinear(a.first, a.second, b.first))
+            return {false, {}};
+
+        Vector3 dir = a.second - a.first;
+
+        pair<float, float> offsetA
+        {
+            0.0f,
+            dir.Length()
+        };
+        dir = dir.Normalized();
+        pair<float, float> offsetB
+        {
+            Dot(b.first - a.first, dir),
+            Dot(b.second - a.first, dir)
+        };
+
+        if(offsetA.first > offsetA.second)
+            swap(offsetA.first, offsetA.second);
+        if(offsetB.first > offsetB.second)
+            swap(offsetB.first, offsetB.second);
+
+        if(offsetA.first > offsetB.second || offsetA.second < offsetB.first)
+            return {false, {}};
+
+        Line line
+        {
+            Max(offsetA.first, offsetB.first) * dir + a.first,
+            Min(offsetA.second, offsetB.second) * dir + a.first,
+        };
+        return {true, line};
     }
 }
