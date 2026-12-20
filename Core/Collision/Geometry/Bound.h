@@ -11,7 +11,7 @@ namespace SpaceZ_3D::Collision
         Bound() = default;
         Bound(const Math::Vector3& min, const Math::Vector3& max);
 
-        operator bool() const;
+        explicit operator bool() const;
         Bound& operator+=(const Bound& other);
         Bound& operator*=(float scale);
         Math::Vector3 Min() const;

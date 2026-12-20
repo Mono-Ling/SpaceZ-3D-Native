@@ -153,7 +153,7 @@ namespace SpaceZ_3D::Math
 
         return {true, Lerp(a.first, a.second, offsetA)};
     }
-    pair<bool, Line> ClipSeg(const Line& a, const Line& b)
+    pair<bool, Line> ClipSegment(const Line& a, const Line& b)
     {
         if(!Coplanar(a.first, a.second, b.first, b.second))
             return {false, {}};
