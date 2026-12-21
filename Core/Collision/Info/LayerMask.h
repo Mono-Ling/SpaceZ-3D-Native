@@ -18,12 +18,14 @@ namespace SpaceZ_3D::Collision
             return (other.layer & layer) != 0;
         }
 
-        static const LayerMask null;
-        static const LayerMask all;
+        static const LayerMask Null;
+        static const LayerMask Default;
+        static const LayerMask All;
     };
 
-    inline const LayerMask LayerMask::null{0};
-    inline const LayerMask LayerMask::all{~static_cast<unsigned long long>(0)};
+    inline const LayerMask LayerMask::Null{0};
+    inline const LayerMask LayerMask::Default{1};
+    inline const LayerMask LayerMask::All{~static_cast<unsigned long long>(0)};
 
     inline bool operator==(const LayerMask& a, const LayerMask& b)
     {
