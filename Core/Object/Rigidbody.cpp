@@ -33,15 +33,20 @@ namespace SpaceZ_3D
             break;
         }
     }
-    void Rigidbody::Step(float dt)
+    bool Rigidbody::Step(float dt)
     {
         if(dt < 0.0f)
-            return;
+            return false;
+
+        if(!useGravity && Near(force, Vector3::zero) && Near(torque, Vector3::zero))
+            return false;
+
         if(useGravity)
             ApplyImpulse(dt * mass * GRAVITY_ACCELERATION * -Vector3::up);
 
         ApplyImpulse(dt * force);
         ApplyImpulseMoment(dt * torque);
+        return true;
     }
     bool Rigidbody::StepTransform(float dt)
     {

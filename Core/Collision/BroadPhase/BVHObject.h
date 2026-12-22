@@ -28,7 +28,7 @@ namespace SpaceZ_3D::Collision
         return Intersects(a.layer, b.layer)
             && Intersect(a.bound, b.bound);
     }
-    inline BroadCollisionPair CollisionPair(const BVHObject& a, const BVHObject& b)
+    inline BroadCollisionPair GetCollisionPair(const BVHObject& a, const BVHObject& b)
     {
         return BroadCollisionPair({a.collider, b.collider}, {a.body, b.body});
     }

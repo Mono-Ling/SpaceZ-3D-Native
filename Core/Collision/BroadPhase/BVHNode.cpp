@@ -68,7 +68,7 @@ namespace SpaceZ_3D::Collision
             }
             else
                 if(Intersect(leftNode.obj, rightNode.obj))
-                    ans.emplace_back(CollisionPair(leftNode.obj, rightNode.obj));
+                    ans.emplace_back(GetCollisionPair(leftNode.obj, rightNode.obj));
         }
     }
 

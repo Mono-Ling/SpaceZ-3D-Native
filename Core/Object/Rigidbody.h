@@ -39,7 +39,7 @@ namespace SpaceZ_3D
 
         void AddForce(const Math::Vector3& force, ForceMode mode);
         void AddTorque(const Math::Vector3& torque, ForceMode mode);
-        void Step(float dt);
+        bool Step(float dt);
         bool StepTransform(float dt);
         void ResetForce();
 

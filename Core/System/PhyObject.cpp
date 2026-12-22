@@ -1,5 +1,4 @@
 #include <Core/System/PhySystem.h>
-#include <Core/Object/Rigidbody.h>
 #include <Core/Object/ConvexCollider.h>
 #include <Core/Framework/Math/Math.h>
 #include <Core/Framework/Debug/Debug.h>
@@ -274,7 +273,7 @@ namespace SpaceZ_3D
         _continuousColliders.TryRemove(handle);
     }
 
-    void PhySystem::SynDynamicCollider(const RigidbodyHandle& handle)
+    void PhySystem::SyncDynamicCollider(const RigidbodyHandle& handle)
     {
         if(!_bodies.Contains(handle))
             return;
@@ -284,7 +283,7 @@ namespace SpaceZ_3D
             _dirtyColliders.TryAdd(handle);
         });
     }
-    void PhySystem::SynDirtyCollider()
+    void PhySystem::SyncDirtyCollider()
     {
         if(!_dirtyColliders.Size())
             return;
@@ -297,7 +296,7 @@ namespace SpaceZ_3D
 
             if(!IsContinuousCollider(handle))
             {
-                SynDiscreteBroadPhase(collider);
+                SyncDiscreteBroadPhase(collider);
                 _continuousColliders.TryRemove(handle);
             }
             else
@@ -306,7 +305,7 @@ namespace SpaceZ_3D
 
         _dirtyColliders.Clear();
     }
-    void PhySystem::SynDiscreteBroadPhase(const Collider* collider)
+    void PhySystem::SyncDiscreteBroadPhase(const Collider* collider)
     {
         if(!collider)
             return;
@@ -315,7 +314,21 @@ namespace SpaceZ_3D
         if(!_broadPhase.Update(collider->Handle(), collider->Body(), collider->layer, bound))
             _broadPhase.Insert(collider->Handle(), collider->Body(), collider->layer, bound);
     }
-    void PhySystem::SynContinuousBroadPhase(float dt)
+    void PhySystem::SyncContinuousBroadPhase()
+    {
+        if(!_continuousColliders.Size())
+            return;
+        _continuousColliders.ForEach([&](const ColliderHandle& handle)
+        {
+            Collider* collider = TryGetCollider<Collider>(handle);
+            if(!collider)
+                return;
+            Bound bound = collider->BakeBound();
+            if(!_broadPhase.Update(collider->Handle(), collider->Body(), collider->layer, bound))
+                _broadPhase.Insert(collider->Handle(), collider->Body(), collider->layer, bound);
+        });
+    }
+    void PhySystem::SyncContinuousBroadPhase(float dt)
     {
         if(dt < 0.0f || !_continuousColliders.Size())
             return;
