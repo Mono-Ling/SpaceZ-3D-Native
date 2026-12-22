@@ -10,6 +10,11 @@ namespace SpaceZ_3D
     {
         return ConvexState(ConvexPtr(), transform.LocalToWorldMatrix());
     }
+    Bound Collider::BakeBound() const
+    {
+        Matrix4x4 local2world = transform.LocalToWorldMatrix();
+        return BakeBound(local2world);
+    }
     Bound Collider::BakeBound(const Matrix4x4& local2world) const
     {
         Vector3 max

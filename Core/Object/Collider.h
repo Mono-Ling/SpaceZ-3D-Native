@@ -36,6 +36,7 @@ namespace SpaceZ_3D
         inline Math::Quaternion Rotation() const { return transform.Rotation(); }
 
         Collision::ConvexState BakeConvexState() const;
+        Collision::Bound BakeBound() const;
         Collision::Bound BakeBound(const Math::Matrix4x4& local2world) const;
         Collision::Bound SweepBound(const Math::Vector3& dx, const Math::Vector3& dr) const;
 

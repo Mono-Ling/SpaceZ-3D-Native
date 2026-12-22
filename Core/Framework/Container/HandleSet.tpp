@@ -4,9 +4,22 @@
 namespace SpaceZ_3D
 {
     template<typename T>
+    std::size_t HandleSet<T>::Size() const
+    {
+        return _size;
+    }
+
+    template<typename T>
     std::size_t HandleSet<T>::Capacity() const
     {
         return _set.size();
+    }
+
+    template<typename T>
+    void HandleSet<T>::Clear()
+    {
+        _set.clear();
+        _size = 0;
     }
 
     template<typename T>
@@ -31,6 +44,7 @@ namespace SpaceZ_3D
             _set.resize(id + 1);
 
         _set[id] = handle;
+        ++_size;
         return true;
     }
 
@@ -42,8 +56,19 @@ namespace SpaceZ_3D
 
         int id = handle.Id();
         _set[id] = Handle<T>::null;
+        --_size;
 
         return true;
+    }
+
+    template<typename T>
+    void HandleSet<T>::ForEach(const std::function<void(const Handle<T>&)>& func) const
+    {
+        if(!func)
+            return;
+        for(auto& handle : _set)
+            if(handle)
+                func(handle);
     }
 
     template<typename T>
