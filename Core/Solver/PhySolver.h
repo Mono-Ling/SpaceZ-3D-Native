@@ -21,19 +21,18 @@ namespace SpaceZ_3D::Solver
         HandleMap<SolverBody, PoolPtr<SolverBody>, PoolPtrGetter<SolverBody>> _dynamicBodies;
         std::vector<PoolPtr<SolverBody>> _staticBodies;
         IslandDivider _divider;
-        Thread::ThreadPool _threadPool;
 
     public:
         PhySolver(std::size_t iteration)
         : _iteration(iteration >= 1 ? iteration : 1), _solverBodyPool(std::make_shared<ObjectPool<SolverBody>>()) {}
 
-        void Solve(const std::vector<SolveCollisionReq>& reqs);
+        void Solve(const std::vector<SolveCollisionReq>& reqs, Thread::ThreadPool& threadPool);
         void ForEachDynamicBodies(const std::function<void(const SolverBodyHandle&, const SolverBody&)>& func);
 
     private:
         std::pair<SolverBodyHandle, SolverBody*> CreateSolverBody(const Collider* collider, const Rigidbody* body);
         void CreateDivideReq(const SolveCollisionReq& req, std::vector<IslandDivideReq>& ans);
 
-        void IterationSolve(std::vector<std::vector<SolvePair>>& islands);
+        void IterationSolve(std::vector<std::vector<SolvePair>>& islands, Thread::ThreadPool& threadPool);
     };
 }

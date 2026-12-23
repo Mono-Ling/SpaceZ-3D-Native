@@ -2,12 +2,13 @@
 #include <Core/Object/Rigidbody.h>
 #include <Core/Object/Collider.h>
 #include <Core/Framework/Debug/Debug.h>
+using namespace SpaceZ_3D::Thread;
 using namespace SpaceZ_3D::Math;
 using namespace std;
 
 namespace SpaceZ_3D::Solver
 {
-    void PhySolver::Solve(const vector<SolveCollisionReq>& reqs)
+    void PhySolver::Solve(const vector<SolveCollisionReq>& reqs, ThreadPool& threadPool)
     {
         _dynamicBodies.Clear();
         _staticBodies.clear();
@@ -17,7 +18,7 @@ namespace SpaceZ_3D::Solver
             CreateDivideReq(req, divideReqs);
 
         auto islands = _divider.IslandDivide(move(divideReqs));
-        IterationSolve(islands);
+        IterationSolve(islands, threadPool);
     }
     void PhySolver::ForEachDynamicBodies(
         const function<void(const SolverBodyHandle&, const SolverBody&)>& func)
@@ -114,14 +115,14 @@ namespace SpaceZ_3D::Solver
         if (divideReq)
             ans.emplace_back(divideReq);
     }
-    void PhySolver::IterationSolve(vector<vector<SolvePair>>& islands)
+    void PhySolver::IterationSolve(vector<vector<SolvePair>>& islands, ThreadPool& threadPool)
     {
-        _threadPool.Reset(islands.size());
+        threadPool.Reset(islands.size());
         for (auto& island : islands)
         {
             auto& curr = island;
             size_t it = _iteration;
-            _threadPool.Run(
+            threadPool.Run(
                 [&curr, it]()
                 {
                     for (auto& p : curr)
@@ -139,6 +140,6 @@ namespace SpaceZ_3D::Solver
                             p.ApplyPositionCorrection();
                 });
         }
-        _threadPool.Wait();
+        threadPool.Wait();
     }
 }

@@ -7,11 +7,20 @@ using namespace std;
 
 namespace SpaceZ_3D::Memory
 {
+    #ifndef NDEBUG
+    constexpr bool ENABLE_DEBUG_HEAP = true;
+    #else
+    constexpr bool ENABLE_DEBUG_HEAP = false;
+    #endif
+
     static NativeAllocator<MemoryManager> g_memoryMgrAllocator;
     static MemoryManager* g_memoryManager = nullptr;
 
     void EnableDynamicHeap()
     {
+        if constexpr (!ENABLE_DEBUG_HEAP)
+            return;
+
         if(g_memoryManager)
         {
             Debug::LogWarningNotAlloc("[Dynamic Heap] over enable");
@@ -22,6 +31,9 @@ namespace SpaceZ_3D::Memory
     }
     void DisableDynamicHeap()
     {
+        if constexpr (!ENABLE_DEBUG_HEAP)
+            return;
+
         if(!g_memoryManager)
         {
             Debug::LogWarningNotAlloc("[Dynamic Heap] over disable");
@@ -33,14 +45,16 @@ namespace SpaceZ_3D::Memory
     }
 }
 
+#ifndef NDEBUG
+
 static bool autoEnableHeap = []() -> bool
 {
-#ifndef NDEBUG
-    EnableDynamicHeap();
-    return true;
-#else
-    return false;
-#endif
+    #ifdef AUTO_ENABLE_DEBUG_HEAP
+        EnableDynamicHeap();
+        return true;
+    #else
+        return false;
+    #endif
 }();
 
 void* ::operator new(size_t size)
@@ -119,3 +133,4 @@ void ::operator delete[](void* ptr, align_val_t al) noexcept
 {
     NoExceptFree(ptr, al);
 }
+#endif

@@ -98,6 +98,7 @@ target_include_directories(SpaceZ_BuildOptions INTERFACE "${CMAKE_CURRENT_SOURCE
 
 target_compile_definitions(SpaceZ_BuildOptions INTERFACE
     $<$<CONFIG:Debug>:_DEBUG>
+    $<$<CONFIG:Debug>:AUTO_ENABLE_DEBUG_HEAP>
     $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
 
 if(WIN32)

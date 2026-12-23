@@ -68,6 +68,9 @@ namespace SpaceZ_3D
         SyncDirtyCollider();
         SyncContinuousBroadPhase(time);
 
+        if(!_continuousColliders.Size())
+            return;
+
         auto broadPairs = _broadPhase.CollisionPairs();
         if(broadPairs.empty())
             return;
@@ -259,7 +262,7 @@ namespace SpaceZ_3D
     {
         if(reqs.empty())
             return;
-        _solver.Solve(reqs);
+        _solver.Solve(reqs, _threadPool);
         _solver.ForEachDynamicBodies([&](const SolverBodyHandle& solveHandle, const SolverBody& solveBody)
         {
             RigidbodyHandle handle(solveHandle);

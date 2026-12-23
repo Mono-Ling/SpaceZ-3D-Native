@@ -42,8 +42,8 @@ namespace SpaceZ_3D
 
         Collision::BVHTree _broadPhase;
         CollisionPairBuffer _collisionPairBuffer;
-        mutable Thread::ThreadPool _threadPool;
         Solver::PhySolver _solver;
+        mutable Thread::ThreadPool _threadPool;
 
     public:
         PhySystem(int subStep, int iteration)
