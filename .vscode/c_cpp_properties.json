@@ -18,13 +18,17 @@
       "includePath": ["${workspaceFolder}/**"],
       // 这几个宏由 cmake/SpaceZSimd.cmake 在构建时注入，这里是对 AVX2 默认基线的镜像，
       // 只为 IntelliSense 判分支用；改了 SPACEZ_SIMD 后同步一下即可（影响仅限编辑器提示）。
+      // __SSE__ 也要补：cl 自己只在 /arch:AVX 及以上定义 __AVX__ / __AVX2__，不定义 __SSE__，
+      // 而 Core/Framework/SIMD/SIMD.h 正是靠这几个宏选分支。
       "defines": [
         "_DEBUG",
+        "AUTO_ENABLE_DEBUG_HEAP",
         "NOMINMAX",
         "WIN32_LEAN_AND_MEAN",
         "_CRT_SECURE_NO_WARNINGS",
         "UNICODE",
         "_UNICODE",
+        "__SSE__",
         "SPACEZ_SIMD_LEVEL=30",
         "SPACEZ_SIMD_TOKEN=AVX2",
         "SPACEZ_SIMD_LEVEL_AVX2=30",

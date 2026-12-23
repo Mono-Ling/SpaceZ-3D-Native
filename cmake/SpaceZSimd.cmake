@@ -9,15 +9,16 @@
 # 由本模块创建 INTERFACE 目标 SpaceZ_Simd，Core 与 exe 都链接它，因此
 # 「库和调用方使用同一套 SIMD 基线」这件事是结构保证的，不靠人记得加 flag。
 #
-# 为什么不直接用 __AVX2__：
-#   MSVC 在 /arch:AVX2 下并不定义 __AVX2__（GCC/Clang 才定义），
-#   只有自己定义一套宏，同一份 #if 才能在 MSVC 与 GCC/Clang 上表现一致。
-#   因此对外契约是：
+# 编译器预定义的 ISA 宏（__SSE__ / __AVX__ / __AVX2__）不归本模块管：
+#   Core/Framework/SIMD/SIMD.h 直接拿它们选实现分支。实测 cl.exe 只在
+#   /arch:AVX 及以上定义 __AVX__ / __AVX2__，__SSE__ 从不定义，
+#   所以 NONE / SSE2 档需要在下面显式补齐，见文件末尾。
+# 对外契约仍是一套自己的宏，同一份 #if 在 MSVC 与 GCC/Clang 上表现一致：
 #     SPACEZ_SIMD_LEVEL            数值档位（0/10/20/30/40），可做大小比较
 #     SPACEZ_HAS_<SSE2|AVX|AVX2|AVX512>=1   该 ISA 及其全部下级可用
 #     SPACEZ_SIMD_TOKEN            裸 token（AVX2 等），打印时字符串化使用
 #     SPACEZ_SIMD_NATIVE=1         仅非 MSVC 的 NATIVE 场景：档位由编译器猜，故无数值档位
-#   __AVX2__ 之类的编译器私有宏一概不依赖。
+#   SPACEZ_* 契约本身不依赖编译器私有宏；SIMD.h 用到的预定义宏见文件末尾的补齐逻辑。
 # ==============================================================================
 
 include(CheckCXXCompilerFlag)
@@ -189,6 +190,14 @@ else()
             target_compile_definitions(SpaceZ_Simd INTERFACE SPACEZ_HAS_${_isa}=1)
         endif()
     endforeach()
+endif()
+
+# ------------------------------------------------------------------------------
+# 补齐 cl.exe 缺的 __SSE__（Core/Framework/SIMD/SIMD.h 的分支判据）
+# ------------------------------------------------------------------------------
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"
+   AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^[Xx]64$")
+    target_compile_definitions(SpaceZ_Simd INTERFACE __SSE__)
 endif()
 
 set(_flags_text "${_SIMD_FLAG_LIST}")

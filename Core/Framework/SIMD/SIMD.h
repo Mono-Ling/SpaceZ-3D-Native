@@ -1,8 +1,8 @@
 #pragma once
 
-#if defined(__x86_64__) || defined(_M_IX86) || defined(_M_X64) || defined(__i386__)
+#if defined(__SSE__) || defined(__AVX__) || defined(__AVX2__)
     #define SIMD_X86
-#elif defined(__ARM_NEON) || defined(_M_ARM64) || defined(_M_ARM64EC)
+#elif defined(__ARM_NEON)
     #define SIMD_ARM
 #else
     #pragma message("None SIMD Support, fall back to scalar implementation")
