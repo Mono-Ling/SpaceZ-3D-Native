@@ -118,12 +118,23 @@ namespace SpaceZ_3D::Collision
 
         if(planeA.empty() || planeB.empty())
             return {info};
-        if(planeA.size() == 1 || planeB.size() == 1)
-            return {info};
 
         vector<CollisionInfo> ans;
         ProjectToPlane(planeA, point, normal);
         ProjectToPlane(planeB, point, normal);
+
+        if(planeA.size() == 1 || planeB.size() == 1)
+        {
+            CollisionInfo curr;
+            if(planeA.size() == 1 && planeB.size() == 1)
+                curr.point = (planeA.front() + planeB.front()) / 2.0f;
+            else
+                curr.point = planeA.size() == 1 ? planeA.front() : planeB.front();
+
+            curr.normal = normal;
+            curr.depth = info.depth;
+            return {curr};
+        }
 
         if(planeA.size() == 2 || planeB.size() == 2)
         {

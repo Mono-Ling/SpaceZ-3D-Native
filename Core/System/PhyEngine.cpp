@@ -192,6 +192,7 @@ namespace SpaceZ_3D
             SubStep(step);
 
         ResetBodyForce();
+        SyncTransform();
         _collisionPairBuffer.DiffExitPairs();
     }
     void PhySystem::SubStep(float dt)

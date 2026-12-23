@@ -14,6 +14,8 @@
 #include <Core/Collision/NarrowPhase/ConvexState.h>
 #include <Core/Collision/NarrowPhase/ContinuousConvexState.h>
 #include <Core/Collision/Info/CollisionPair.h>
+#include <Core/Collision/Geometry/Ray.h>
+#include <Core/Collision/Info/RayHit.h>
 #include <Core/Solver/SolveCollisionReq.h>
 #include <Core/Framework/Thread/ThreadPool.h>
 #include <Core/Framework/Math/Vector3.h>
@@ -22,6 +24,7 @@
 #include <unordered_map>
 #include <concepts>
 #include <functional>
+#include <utility>
 
 namespace SpaceZ_3D
 {
@@ -39,7 +42,7 @@ namespace SpaceZ_3D
 
         Collision::BVHTree _broadPhase;
         CollisionPairBuffer _collisionPairBuffer;
-        Thread::ThreadPool _threadPool;
+        mutable Thread::ThreadPool _threadPool;
         Solver::PhySolver _solver;
 
     public:
@@ -71,10 +74,19 @@ namespace SpaceZ_3D
         void SyncTransform();
         void Step(float dt);
 
-        int GetDirtyBodyCount() const;
+        int DirtyBodyCount() const;
         /// @brief 遍历更改刚体
         /// @param func (handle, position, rotation, linearV, angularV)
         void ForeachDirtyBodies(const std::function<void(const RigidbodyHandle&, const Math::Vector3&, const Math::Quaternion&, const Math::Vector3&, const Math::Vector3&)>&) const;
+        const CollisionPairBuffer& CollisionBuffer() const;
+
+        std::pair<ColliderHandle, Collision::RayHit> Raycast(const Math::Vector3& origin, const Math::Vector3& dir, float maxDis, const Collision::LayerMask& layer) const;
+        std::vector<std::pair<ColliderHandle, Collision::RayHit>> RayAll(const Math::Vector3& origin, const Math::Vector3& dir, float maxDis, const Collision::LayerMask& layer) const;
+        bool Linecast(const Math::Vector3& start, const Math::Vector3& end, const Collision::LayerMask& layer) const;
+
+        std::vector<ColliderHandle> OverlapBox(const Math::Vector3& center, const Math::Vector3& halfSize, const Math::Quaternion rot, const Collision::LayerMask& layer) const;
+        std::vector<ColliderHandle> OverlapSphere(const Math::Vector3& center, float radius, const Collision::LayerMask& layer) const;
+        std::vector<ColliderHandle> OverlapCapsule(const Math::Vector3& center, float radius, float height, const Math::Quaternion rot, const Collision::LayerMask& layer) const;
 
     private:
         template<typename T>
@@ -107,5 +119,7 @@ namespace SpaceZ_3D
         void SolveCollisionStep(const std::vector<Solver::SolveCollisionReq>&);
 
         void ResetBodyForce();
+
+        std::vector<ColliderHandle> OverlapConvex(const Collision::ConvexState& convex, const Collision::LayerMask& layer) const;
     };
 }
