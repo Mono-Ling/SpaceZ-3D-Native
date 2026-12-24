@@ -1,6 +1,7 @@
 {
-  // 真正的构建逻辑在 .tools\build.bat，这里只做转调，避免两处配置漂移。
-  // 用 cmd /d /c 而不是直接写 bat 路径，免得受默认终端（PowerShell）影响。
+  // 真正的构建逻辑在 .tools\build.bat（控制台程序）与 .tools\build-unity.ps1（Unity 插件），
+  // 这里只做转调，避免两处配置漂移。
+  // bat 用 cmd /d /c 调用，免得受默认终端（PowerShell）影响。
   "version": "2.0.0",
   "tasks": [
     {
@@ -9,7 +10,7 @@
       "command": "cmd",
       "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "debug"],
       "options": { "cwd": "${workspaceFolder}" },
-      "problemMatcher": ["$msvc"],
+      "problemMatcher": ["$msCompile"],
       "group": { "kind": "build", "isDefault": true },
       "presentation": { "reveal": "always", "panel": "shared", "clear": true }
     },
@@ -19,7 +20,7 @@
       "command": "cmd",
       "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "release"],
       "options": { "cwd": "${workspaceFolder}" },
-      "problemMatcher": ["$msvc"],
+      "problemMatcher": ["$msCompile"],
       "presentation": { "reveal": "always", "panel": "shared", "clear": true }
     },
     {
@@ -28,7 +29,7 @@
       "command": "cmd",
       "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "relwithdebinfo"],
       "options": { "cwd": "${workspaceFolder}" },
-      "problemMatcher": ["$msvc"],
+      "problemMatcher": ["$msCompile"],
       "presentation": { "reveal": "always", "panel": "shared", "clear": true }
     },
     {
@@ -47,6 +48,35 @@
       "args": ["/d", "/c", "${workspaceFolder}\\.tools\\build.bat", "wipe"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "构建 Unity 插件 Debug",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\.tools\\build-unity.ps1", "-Config", "debug"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$msCompile"],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "构建 Unity 插件 Release",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\.tools\\build-unity.ps1", "-Config", "release"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$msCompile"],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "重建 Unity 插件（清 temp）",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\.tools\\build-unity.ps1", "-Config", "debug", "-Clean"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$msCompile"],
       "presentation": { "reveal": "always", "panel": "shared", "clear": true }
     }
   ]

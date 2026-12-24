@@ -9,6 +9,9 @@
 *.ilk
 *.exe
 
+# Unity 原生插件构建产物（temp 中间文件）
+UnityPlugin/build/temp/
+
 # Visual Studio / CMake 用户态文件
 .vs/
 out/
