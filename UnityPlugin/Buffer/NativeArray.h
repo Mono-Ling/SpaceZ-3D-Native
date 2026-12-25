@@ -32,6 +32,8 @@ namespace UnityPlugin
             return _size && _ptr && _handle;
         }
 
+        inline unsigned long long Size() const { return _size; }
+
         template<typename T>
         T& At(unsigned long long index)
         {
