@@ -6,7 +6,7 @@ A native 3D C++20 physics engine core: collision detection (broad-phase BVH / na
 
 The project builds two targets: the static library `SpaceZ_Core` (all sources under `Core/`) and the console executable `SpaceZ-3D-Native.exe` (the `Debug/` entry point + linking `SpaceZ_Core`). 64-bit builds only; primarily built with MSVC + CMake (CMake ≥ 3.25); the CMake scripts also provide the corresponding compiler flags for GCC/Clang.
 
-> **Unity integration**: see [README_unity.en.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README_unity.en.md) (repository `unity` branch: <https://github.com/Mono-Ling/SpaceZ-3D-Native/tree/unity>). It describes how `UnityPlugin/` exports the core as the Unity native plug-in library `SpaceZ_3D_Native.dll`, covering the plug-in layout, exported interfaces, ABI layout and lifecycle conventions; for real hook-ups of the reserved kernel interfaces (§5) in the plug-in, see README_unity.en.md §3.1 and §5.1.
+> **Unity integration**: see [README_unity.en.md](README_unity.en.md) (repository `unity` branch: <https://github.com/Mono-Ling/SpaceZ-3D-Native/tree/unity>). It describes how `UnityPlugin/` exports the core as the Unity native plug-in library `SpaceZ_3D_Native.dll`, covering the plug-in layout, exported interfaces, ABI layout and lifecycle conventions; for real hook-ups of the reserved kernel interfaces (§5) in the plug-in, see README_unity.en.md §3.1 and §5.1.
 
 ## 1. Core Architecture
 
@@ -293,7 +293,7 @@ Additional notes:
 
 ## 5. Reserved Kernel Interfaces
 
-The kernel exposes three host/platform-related behaviors as registrable reserved interfaces: **debug heap switch**, **memory allocation hooks**, and **log callbacks**. `Debug/Main.cpp` currently registers no callbacks; the default behavior is: Debug builds have the debug heap enabled automatically via the CMake-injected `AUTO_ENABLE_DEBUG_HEAP`, and all logs are silent. A real hook-up example for all three interfaces is the Unity integration ([README_unity.en.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README_unity.en.md) §3.1, §5.1); the notes at the end of each subsection below point to it.
+The kernel exposes three host/platform-related behaviors as registrable reserved interfaces: **debug heap switch**, **memory allocation hooks**, and **log callbacks**. `Debug/Main.cpp` currently registers no callbacks; the default behavior is: Debug builds have the debug heap enabled automatically via the CMake-injected `AUTO_ENABLE_DEBUG_HEAP`, and all logs are silent. A real hook-up example for all three interfaces is the Unity integration ([README_unity.en.md](README_unity.en.md) §3.1, §5.1); the notes at the end of each subsection below point to it.
 
 ### 5.1 Debug Heap: Enable / Disable
 
@@ -316,7 +316,7 @@ namespace SpaceZ_3D::Memory
 - **Auto-enable**: Debug builds get `AUTO_ENABLE_DEBUG_HEAP` injected by CMake by default, and the static-initialization lambda in `DynamicHeap.cpp` calls `EnableDynamicHeap()` before `main`. For full manual control, remove that macro at configure time.
 - **Precondition**: The replaced `operator new` throws `std::bad_alloc` directly if it sees `g_memoryManager == nullptr`. In Debug builds, either keep the debug heap enabled (the default auto-enable) or call `EnableDynamicHeap()` manually before using `new`. After `DisableDynamicHeap()`, `new/delete` must not be used anymore; only paths that do not go through global `operator new` are allowed (`Memory::Alloc`, stack objects, `SpaceZ_3D::string`, etc.).
 - **Not intercepted**: Stack and static storage are unaffected; `SpaceZ_3D::string` uses `NativeAllocator<char>` (`malloc/free`) and does not go through the debug heap, so log strings can safely be used inside the heap. `operator delete` wraps its body in `try/catch`, converting release exceptions into error logs (`LogErrorFormat` / `LogErrorNotAlloc`) so they never escape from `delete`.
-- **Example**: In Debug builds the Unity integration calls `EnableDynamicHeap()` in `UnityPluginLoad` and `DisableDynamicHeap()` in `UnityPluginUnload`, see [README_unity.en.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README_unity.en.md) §3.1, §5.1.
+- **Example**: In Debug builds the Unity integration calls `EnableDynamicHeap()` in `UnityPluginLoad` and `DisableDynamicHeap()` in `UnityPluginUnload`, see [README_unity.en.md](README_unity.en.md) §3.1, §5.1.
 
 ### 5.2 Debug Heap Memory Allocation Interfaces
 
@@ -337,7 +337,7 @@ inline void  Free(void* ptr);          // ignored if g_freeFuncPtr is null
 
 - `Memory::Alloc / Free` are thin wrappers over the function pointers: `MemoryManager::AllocPage` requesting pages and `MemoryManager` destruction releasing pages both go through them (`MemoryManager.cpp`). The host may replace `g_allocFuncPtr` / `g_freeFuncPtr` to take over this layer (platform heap, statistics, etc.).
 - These hooks are unaffected by the debug heap; when replacing them, allocations and frees must come in pairs from the same pair of hooks, and the replacement must be done before the first page request.
-- **Example**: In Debug builds the Unity integration points `g_allocFuncPtr` / `g_freeFuncPtr` at the `IUnityMemoryManager` bridge functions already during DLL static initialization, so page requests go through the Unity allocator, see [README_unity.en.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README_unity.en.md) §3.1.
+- **Example**: In Debug builds the Unity integration points `g_allocFuncPtr` / `g_freeFuncPtr` at the `IUnityMemoryManager` bridge functions already during DLL static initialization, so page requests go through the Unity allocator, see [README_unity.en.md](README_unity.en.md) §3.1.
 
 **(2) Debug heap manager** (`MemoryManager.h`, `SpaceZ_3D::Memory::MemoryManager`)
 
@@ -403,7 +403,7 @@ inline LogFunc g_logError   = nullptr;   // error
 
 - All three callbacks default to `nullptr`; when unregistered, logs at that level are silently dropped (only a single null check is performed).
 - Callbacks must be plain functions or captureless lambdas, receiving a `'\0'`-terminated C string; the library appends neither newlines nor prefixes, and level differentiation is up to the host in its own callbacks.
-- **Example**: In Debug builds the Unity integration points `g_log` / `g_logWarning` / `g_logError` at the functions that forward to `IUnityLog` in `UnityPluginLoad`, see [README_unity.en.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README_unity.en.md) §3.1, §5.1.
+- **Example**: In Debug builds the Unity integration points `g_log` / `g_logWarning` / `g_logError` at the functions that forward to `IUnityLog` in `UnityPluginLoad`, see [README_unity.en.md](README_unity.en.md) §3.1, §5.1.
 
 ```cpp
 #include <Core/Framework/Debug/Debug.h>
