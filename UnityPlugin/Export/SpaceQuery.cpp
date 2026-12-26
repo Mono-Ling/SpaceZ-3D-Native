@@ -1,4 +1,5 @@
 #include <UnityPlugin/Export/ExportInterface.h>
+#include <UnityPlugin/Profiler/ProfilerMarkerCreator.h>
 #include <UnityPlugin/Buffer/NativeArray.h>
 #include <UnityPlugin/Export/Data/HandlePair.h>
 using namespace SpaceZ_3D::Collision;
@@ -10,6 +11,13 @@ namespace UnityPlugin::Export
 {
     #define TITLE "Export SpaceQuery"
 
+    static ProfilerMarkerCreator s_raycast("SpaceZ-3D-Native Raycast");
+    static ProfilerMarkerCreator s_rayAll("SpaceZ-3D-Native RayAll");
+    static ProfilerMarkerCreator s_linecast("SpaceZ-3D-Native Linecast");
+    static ProfilerMarkerCreator s_overlapBox("SpaceZ-3D-Native OverlapBox");
+    static ProfilerMarkerCreator s_overlapSphere("SpaceZ-3D-Native OverlapSphere");
+    static ProfilerMarkerCreator s_overlapCapsule("SpaceZ-3D-Native OverlapCapsule");
+
     using RayHitData = HandlePair<Collider, RayHit>;
 
     EXPORT_INTERFACE bool Raycast(Vector3 origin, Vector3 dir, float maxDis, RayHitData& hit, LayerMask layer)
@@ -17,6 +25,7 @@ namespace UnityPlugin::Export
         hit = {};
         if(!g_phySystem)
             return false;
+        TempProfilerMarker marker(s_raycast.marker);
         TRY_CATCH_DEBUG
         (
             {
@@ -39,6 +48,7 @@ namespace UnityPlugin::Export
         arr = {};
         if(!g_phySystem)
             return;
+        TempProfilerMarker marker(s_rayAll.marker);
         TRY_CATCH_DEBUG
         (
             {
@@ -63,6 +73,7 @@ namespace UnityPlugin::Export
     {
         if(!g_phySystem)
             return false;
+        TempProfilerMarker marker(s_linecast.marker);
         TRY_CATCH_DEBUG
         (
             {
@@ -80,6 +91,7 @@ namespace UnityPlugin::Export
         arr = {};
         if(!g_phySystem)
             return;
+        TempProfilerMarker marker(s_overlapBox.marker);
         TRY_CATCH_DEBUG
         (
             {
@@ -101,6 +113,7 @@ namespace UnityPlugin::Export
         arr = {};
         if(!g_phySystem)
             return;
+        TempProfilerMarker marker(s_overlapSphere.marker);
         TRY_CATCH_DEBUG
         (
             {
@@ -122,6 +135,7 @@ namespace UnityPlugin::Export
         arr = {};
         if(!g_phySystem)
             return;
+        TempProfilerMarker marker(s_overlapCapsule.marker);
         TRY_CATCH_DEBUG
         (
             {
