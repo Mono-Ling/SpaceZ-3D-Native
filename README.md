@@ -6,6 +6,8 @@
 
 工程以两个目标构建：静态库 `SpaceZ_Core`（`Core/` 全部源码）和控制台可执行程序 `SpaceZ-3D-Native.exe`（`Debug/` 入口 + 链接 `SpaceZ_Core`）。仅支持 64 位构建，主要在 MSVC + CMake（CMake ≥ 3.25）下构建；CMake 脚本同时给出 GCC/Clang 对应的编译标志。
 
+> **Unity 集成版本**：见 [README.unity.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README.unity.md)（仓库 `unity` 分支：<https://github.com/Mono-Ling/SpaceZ-3D-Native/tree/unity>）。该文档描述 `UnityPlugin/` 如何把核心导出为 Unity 原生插件动态库 `SpaceZ_3D_Native.dll`，包含插件组织、导出接口、ABI 布局与生命周期约定；§5「内核预留接口」在该插件中的实际接入见 README.unity.md §3.1、§5.1。
+
 ## 1. 核心架构
 
 SpaceZ-3D-Native 是一个对外单线程调用、内部多线程并行的刚体物理引擎核心，按「系统门面 → 对象 → 碰撞管线 → 求解器 → 基础设施」自顶向下分层，上层依赖下层，基础设施不反向依赖业务。
@@ -291,7 +293,7 @@ SpaceZ-3D-Native/
 
 ## 5. 内核预留接口
 
-内核把三处与宿主 / 平台相关的行为做成了可注册的预留接口：**调试堆开关**、**内存分配钩子**、**日志回调**。`Debug/Main.cpp` 目前未注册任何回调；默认行为是：Debug 构建由 CMake 注入 `AUTO_ENABLE_DEBUG_HEAP` 自动开启调试堆，日志全部静默。
+内核把三处与宿主 / 平台相关的行为做成了可注册的预留接口：**调试堆开关**、**内存分配钩子**、**日志回调**。`Debug/Main.cpp` 目前未注册任何回调；默认行为是：Debug 构建由 CMake 注入 `AUTO_ENABLE_DEBUG_HEAP` 自动开启调试堆，日志全部静默。这三处接口的实际接入示例见 Unity 集成版本（[README.unity.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README.unity.md) §3.1、§5.1），下文各小节末尾附有对应说明。
 
 ### 5.1 调试堆：启用 / 停用
 
@@ -314,6 +316,7 @@ namespace SpaceZ_3D::Memory
 - **自动启用**：Debug 构建由 CMake 默认注入 `AUTO_ENABLE_DEBUG_HEAP`，`DynamicHeap.cpp` 里的静态初始化 lambda 在 `main` 之前调用 `EnableDynamicHeap()`。需要完全手动控制时，在配置阶段去掉该宏即可。
 - **前置条件**：替换后的 `operator new` 若看到 `g_memoryManager == nullptr` 会直接抛 `std::bad_alloc`。Debug 构建下要么让调试堆保持启用（默认自动启用），要么手动 `EnableDynamicHeap()` 后再 `new`。调用 `DisableDynamicHeap()` 之后不能再使用 `new/delete`，只能用不经过全局 `operator new` 的路径（`Memory::Alloc`、栈对象、`SpaceZ_3D::string` 等）。
 - **未被接管的部分**：栈与静态存储不受影响；`SpaceZ_3D::string` 使用 `NativeAllocator<char>`（`malloc/free`），不经过调试堆，因此日志字符串可以安全地在堆内部使用。`operator delete` 内部包了 `try/catch`，释放异常会转成错误日志（`LogErrorFormat` / `LogErrorNotAlloc`），不会从 `delete` 逃逸。
+- **接入示例**：Unity 集成版本在 Debug 构建下于 `UnityPluginLoad` 中调用 `EnableDynamicHeap()`、于 `UnityPluginUnload` 中调用 `DisableDynamicHeap()`，见 [README.unity.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README.unity.md) §3.1、§5.1。
 
 ### 5.2 调试堆内存分配接口
 
@@ -334,6 +337,7 @@ inline void  Free(void* ptr);          // g_freeFuncPtr 为空时忽略
 
 - `Memory::Alloc / Free` 是对函数指针的薄封装：`MemoryManager::AllocPage` 申请页、`MemoryManager` 析构释放页都走它（`MemoryManager.cpp`）。宿主可替换 `g_allocFuncPtr` / `g_freeFuncPtr` 接管这一层（接入平台堆、加统计等）。
 - 这组钩子不受调试堆影响；替换时须保证分配与释放成对来自同一对钩子，并在首次申请页前完成替换。
+- **接入示例**：Unity 集成版本（Debug）在 DLL 静态初始化阶段即把 `g_allocFuncPtr` / `g_freeFuncPtr` 替换为 `IUnityMemoryManager` 桥接函数，使页申请经 Unity 分配器走，见 [README.unity.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README.unity.md) §3.1。
 
 **(2) 调试堆管理器**（`MemoryManager.h`，`SpaceZ_3D::Memory::MemoryManager`）
 
@@ -399,6 +403,7 @@ inline LogFunc g_logError   = nullptr;   // 错误
 
 - 三个回调默认 `nullptr`，未注册时对应级别的日志被静默丢弃（只做一次空指针判断）。
 - 回调须为普通函数或无捕获 lambda，接收以 `'\0'` 结尾的 C 字符串；库不追加换行、不加前缀，级别区分由宿主在各自回调里完成。
+- **接入示例**：Unity 集成版本（Debug）在 `UnityPluginLoad` 中把 `g_log` / `g_logWarning` / `g_logError` 指向转发到 `IUnityLog` 的函数，见 [README.unity.md](https://github.com/Mono-Ling/SpaceZ-3D-Native/blob/unity/README.unity.md) §3.1、§5.1。
 
 ```cpp
 #include <Core/Framework/Debug/Debug.h>
