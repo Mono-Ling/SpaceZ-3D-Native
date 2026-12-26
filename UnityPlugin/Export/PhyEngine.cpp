@@ -114,7 +114,7 @@ namespace UnityPlugin::Export
 
     using CollisionData = pair<CollisionObj, NativeArray>;
 
-    EXPORT_INTERFACE void EnterColisions(NativeArray& arr)
+    EXPORT_INTERFACE void EnterCollisions(NativeArray& arr)
     {
         arr = {};
         if(!g_phySystem)
@@ -142,7 +142,7 @@ namespace UnityPlugin::Export
             "开始碰撞对获取异常"
         );
     }
-    EXPORT_INTERFACE void StayColisions(NativeArray& arr)
+    EXPORT_INTERFACE void StayCollisions(NativeArray& arr)
     {
         arr = {};
         if(!g_phySystem)
@@ -170,7 +170,7 @@ namespace UnityPlugin::Export
             "持续碰撞对获取异常"
         );
     }
-    EXPORT_INTERFACE void ExitColisions(NativeArray& arr)
+    EXPORT_INTERFACE void ExitCollisions(NativeArray& arr)
     {
         arr = {};
         if(!g_phySystem)
