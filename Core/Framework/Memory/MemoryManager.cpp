@@ -6,6 +6,8 @@ using namespace std;
 
 namespace SpaceZ_3D::Memory
 {
+    MemoryManager::MemoryManager()
+    : _allocatorPool(allocate_shared<MemoryTreePool>(NativeAllocator<MemoryTreePool>{})) {}
     MemoryManager::~MemoryManager()
     {
         lock_guard<mutex> guard(_allocatorMutex);
@@ -20,33 +22,29 @@ namespace SpaceZ_3D::Memory
         if(size >= SIZE_MAX - 2 * HEADER_SIZE)
             throw bad_alloc();
 
-        const size_t allocSize = (HEADER_SIZE + size + HEADER_SIZE - 1) & ~(HEADER_SIZE - 1);
-        void* allocPtr = nullptr;
+        thread_local MemoryTreePool::Ptr allocator = _allocatorPool->Get();
+        if(!allocator)
         {
-            unique_lock<mutex> lock(_freeMemoryMutex);
-            allocPtr = _freeMemory.Alloc(allocSize);
-            lock.unlock();
+            allocator.Reset();
+            allocator = _allocatorPool->Get();
+        }
 
-            if(!allocPtr)
-            {
-                auto newPage = AllocPage(allocSize);
-                allocPtr = newPage.Cut(allocSize);
+        const size_t allocSize = (HEADER_SIZE + size + ALIGNMENT - 1) & ~(ALIGNMENT - 1);
+        void* allocPtr = nullptr;
+        allocPtr = allocator->Alloc(allocSize);
 
-                if(newPage)
-                {
-                    lock.lock();
-                    _freeMemory.Free(newPage);
-                }
-            }
+        if(!allocPtr)
+        {
+            auto newPage = AllocPage(allocSize);
+            allocPtr = newPage.Cut(allocSize);
+            if(newPage)
+                 allocator->Free(newPage);
         }
         if(!allocPtr)
             throw bad_alloc();
 
-        constexpr size_t sizeLength = sizeof(size_t);
-        size_t* flagPtr = (size_t*)allocPtr;
-        size_t* lenPtr = (size_t*)((uintptr_t)allocPtr + sizeLength);
-        *flagPtr = ALLOC_FLAG;
-        *lenPtr = allocSize;
+        MemoryHeader* header = (MemoryHeader*)allocPtr;
+        header = new(header) MemoryHeader(ALLOC_FLAG, allocSize, allocator.Get());
 
         return (void*)((uintptr_t)allocPtr + HEADER_SIZE);
     }
@@ -55,17 +53,13 @@ namespace SpaceZ_3D::Memory
         if(!ptr)
             return;
         void* freePtr = (void*)((uintptr_t)ptr - HEADER_SIZE);
-        size_t* flagPtr = (size_t*)freePtr;
-        if(*flagPtr != ALLOC_FLAG)
+        MemoryHeader* header = (MemoryHeader*)freePtr;
+        if(header->flag != ALLOC_FLAG || !header->from)
             throw invalid_argument("[MemoryManager] Invalid pointer");
-        *flagPtr = 0;
+        header->flag = 0;
 
-        constexpr size_t sizeLength = sizeof(size_t);
-        size_t* lenPtr = (size_t*)((uintptr_t)freePtr + sizeLength);
-
-        MemoryPage page((uintptr_t)freePtr, *lenPtr);
-        lock_guard<mutex> lock(_freeMemoryMutex);
-        _freeMemory.Free(page);
+        MemoryPage page((uintptr_t)freePtr, header->size);
+        header->from->Free(page);
     }
     void* MemoryManager::Alloc(size_t size, align_val_t al)
     {

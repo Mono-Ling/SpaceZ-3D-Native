@@ -1,6 +1,7 @@
 #pragma once
 #include <Core/Framework/Memory/MemoryNode.h>
 #include <Core/Framework/Memory/NativeAllocator.h>
+#include <mutex>
 
 namespace SpaceZ_3D::Memory
 {
@@ -8,6 +9,7 @@ namespace SpaceZ_3D::Memory
     {
         NativeAllocator<MemoryNode> _allocator;
         MemoryNode* _root = nullptr;
+        std::mutex _mutex;
 
     public:
         MemoryTree() = default;
