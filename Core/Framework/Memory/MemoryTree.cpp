@@ -12,6 +12,7 @@ namespace SpaceZ_3D::Memory
 
     void MemoryTree::Clear()
     {
+        lock_guard<mutex> guard(_mutex);
         if(!_root)
             return;
         using Item = std::pair<MemoryNode*, bool>;
@@ -39,6 +40,7 @@ namespace SpaceZ_3D::Memory
     }
     void* MemoryTree::Alloc(size_t size)
     {
+        lock_guard<mutex> guard(_mutex);
         if(!size || !_root)
             return nullptr;
 
@@ -74,6 +76,7 @@ namespace SpaceZ_3D::Memory
         if(!page)
             return;
 
+        lock_guard<mutex> guard(_mutex);
         auto next = PeekNextNode(page);
         if(next && page.TryMerge(next->page))
             RemoveNode(next);
