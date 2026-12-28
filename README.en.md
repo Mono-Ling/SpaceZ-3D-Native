@@ -164,7 +164,7 @@ SpaceZ-3D-Native/
 │  │  ├─ Hash/                 HashCode / GetHashCode
 │  │  ├─ Debug/                Debug logging, ToString
 │  │  ├─ Math/                 Math, Vector3/4, Matrix4x4, Quaternion, SolidGeometry
-│  │  ├─ Memory/               MemoryManager family (Page/Node/Tree/Interface), NativeAllocator, DynamicHeap
+│  │  ├─ Memory/               MemoryManager family (Header/Page/Node/Tree/TreePool/Interface), NativeAllocator, DynamicHeap
 │  │  ├─ SIMD/                 SIMD.h dispatch, float4 / float4x4 vector wrappers
 │  │  └─ Thread/               ThreadPool
 │  ├─ Collision/           Collision and geometry
@@ -345,6 +345,7 @@ inline void  Free(void* ptr);          // ignored if g_freeFuncPtr is null
 class MemoryManager
 {
 public:
+    MemoryManager();                                      // Creates the free-tree pool (MemoryTreePool)
     ~MemoryManager();                                     // Releases all requested pages (returned via Memory::Free)
 
     void* Alloc(std::size_t size);                        // size == 0 is treated as 1
@@ -354,10 +355,10 @@ public:
 };
 ```
 
-- `Alloc(size)`: rounds up by `HEADER_SIZE` (default `new` alignment) and prefers reusing blocks from the free tree `_freeMemory`; when no block is available, `AllocPage` (at least 1024 bytes) opens a new page. The block header stores `ALLOC_FLAG` and block length; the user address after the header is returned.
-- `Free(ptr)`: returns immediately for `nullptr`; steps back `HEADER_SIZE` to verify `ALLOC_FLAG` (`0xABCCBA`), throwing `std::invalid_argument("[MemoryManager] Invalid pointer")` on mismatch; then clears the flag and returns the block to the free tree (adjacent pages can be merged).
+- `Alloc(size)`: `HEADER_SIZE + size` is rounded up to a multiple of `ALIGNMENT` (the default `new` alignment; `HEADER_SIZE` is `MemoryHeader` rounded up to `ALIGNMENT`, 32 bytes on x64). Allocation prefers the free tree cached by the current thread (a `thread_local` `MemoryTreePool::Ptr`, claimed from `MemoryTreePool` on first use or when invalidated); when the tree has no fitting block, `AllocPage` (at least 1024 bytes) opens a new page via `Memory::Alloc`, cuts out the needed block, and returns the remainder to that tree for merging. The block header stores `MemoryHeader{ALLOC_FLAG, allocSize, from}` (`flag` / block size / owning free tree); the user address after the header is returned.
+- `Free(ptr)`: returns immediately for `nullptr`; steps back `HEADER_SIZE` to the `MemoryHeader` and verifies it, throwing `std::invalid_argument("[MemoryManager] Invalid pointer")` when `flag != ALLOC_FLAG` or `from` is null; then clears the flag and returns the block to the `from` tree recorded in the header (adjacent free blocks are merged). The return target is recorded at allocation time, so cross-thread frees are safe as well.
 - Aligned overloads: `al` must be a power of two ≥ `alignof(void*)` (otherwise `std::bad_alloc` is thrown); internally allocates `al - 1 + sizeof(void*)` extra bytes and stores the raw block address in the pointer slot right before the user address, which `Free(ptr, al)` uses to recover the raw block.
-- Thread safety: page requests are guarded by `_allocatorMutex` and the free tree by `_freeMemoryMutex`; can be called across threads.
+- Thread safety: each thread holds its own free tree claimed from `MemoryTreePool` (cached as `thread_local`, returned to the pool when the `Ptr` is destroyed); within a tree, `Alloc / Free / Clear` are guarded by its own `_mutex`. New page requests are guarded by `_allocatorMutex`, and claiming / returning trees in the pool by `MemoryTreePool::_mutex`. Can be called across threads.
 - Usually not called directly: with the debug heap enabled, `new/delete` go through it automatically. The explicit interface is for hosts that own a `MemoryManager` themselves and bypass global `new` (see examples).
 
 **Examples**
