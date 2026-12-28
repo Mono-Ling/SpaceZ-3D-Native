@@ -76,7 +76,6 @@ namespace SpaceZ_3D
             return;
 
         mutex pairsLock;
-        mutex objLock;
         vector<pair<float, CollisionPair>> narrowPairs;
         _threadPool.Reset(broadPairs.size());
         for(auto& bp : broadPairs)
@@ -86,12 +85,8 @@ namespace SpaceZ_3D
             {
                 if(!IsContinuousCollider(p.colliders.first) && !IsContinuousCollider(p.colliders.second))
                     return;
-                ContinuousConvexState first, second;
-                {
-                    lock_guard<mutex> lock(objLock);
-                    first = CreateContinuousShape(p.colliders.first, p.bodies.first);
-                    second = CreateContinuousShape(p.colliders.second, p.bodies.second);
-                }
+                auto first = CreateContinuousShape(p.colliders.first, p.bodies.first);
+                auto second = CreateContinuousShape(p.colliders.second, p.bodies.second);
 
                 if(!first || !second)
                     return;
@@ -144,19 +139,14 @@ namespace SpaceZ_3D
             return;
 
         mutex pairsLock;
-        mutex objLock;
         _threadPool.Reset(broadPairs.size());
         for(auto& bp : broadPairs)
         {
             auto& curr = bp;
             _threadPool.Run([&]()
             {
-                ConvexState first, second;
-                {
-                    lock_guard<mutex> lock(objLock);
-                    first = CreateShape(curr.colliders.first);
-                    second = CreateShape(curr.colliders.second);
-                }
+                ConvexState first = CreateShape(curr.colliders.first);
+                ConvexState second = CreateShape(curr.colliders.second);
 
                 if(!first || !second)
                     return;
