@@ -164,7 +164,7 @@ SpaceZ-3D-Native/
 │  │  ├─ Hash/                 HashCode / GetHashCode
 │  │  ├─ Debug/                Debug 日志、ToString
 │  │  ├─ Math/                 Math、Vector3/4、Matrix4x4、Quaternion、SolidGeometry
-│  │  ├─ Memory/               MemoryManager 系（Page/Node/Tree/Interface）、NativeAllocator、DynamicHeap
+│  │  ├─ Memory/               MemoryManager 系（Header/Page/Node/Tree/TreePool/Interface）、NativeAllocator、DynamicHeap
 │  │  ├─ SIMD/                 SIMD.h 分派、float4 / float4x4 向量封装
 │  │  └─ Thread/               ThreadPool
 │  ├─ Collision/           碰撞与几何
@@ -345,6 +345,7 @@ inline void  Free(void* ptr);          // g_freeFuncPtr 为空时忽略
 class MemoryManager
 {
 public:
+    MemoryManager();                                      // 创建空闲树池（MemoryTreePool）
     ~MemoryManager();                                     // 释放全部已申请页（经 Memory::Free 归还）
 
     void* Alloc(std::size_t size);                        // size == 0 按 1 处理
@@ -354,10 +355,10 @@ public:
 };
 ```
 
-- `Alloc(size)`：按 `HEADER_SIZE`（默认 `new` 对齐）向上取整，优先从空闲树 `_freeMemory` 复用；没有可用块时 `AllocPage`（至少 1024 字节）开新页。块头写入 `ALLOC_FLAG` 与块长，返回头部之后的用户地址。
-- `Free(ptr)`：`nullptr` 直接返回；回退 `HEADER_SIZE` 校验 `ALLOC_FLAG`（`0xABCCBA`），不符抛 `std::invalid_argument("[MemoryManager] Invalid pointer")`；随后清标志并把块归还空闲树（相邻页可合并）。
+- `Alloc(size)`：`HEADER_SIZE + size` 按 `ALIGNMENT`（默认 `new` 对齐）向上取整（`HEADER_SIZE` 为 `MemoryHeader` 向上对齐到 `ALIGNMENT`，x64 下 32 字节）。分配优先使用当前线程缓存的空闲树（`thread_local` 的 `MemoryTreePool::Ptr`，首次或失效时向 `MemoryTreePool` 领取）；树中无可用块时由 `AllocPage`（至少 1024 字节）经 `Memory::Alloc` 开新页，切出所需块后把剩余页交还该树合并。块头写入 `MemoryHeader{ALLOC_FLAG, allocSize, from}`（`flag` / 块大小 / 所属空闲树），返回头部之后的用户地址。
+- `Free(ptr)`：`nullptr` 直接返回；回退 `HEADER_SIZE` 取 `MemoryHeader` 校验，`flag != ALLOC_FLAG` 或 `from` 为空时抛 `std::invalid_argument("[MemoryManager] Invalid pointer")`；随后清标志并把块归还到块头记录的 `from` 树（相邻空闲块合并）。归还目标在分配时记录，跨线程释放同样安全。
 - 对齐重载：`al` 必须是 ≥ `alignof(void*)` 的 2 的幂（否则抛 `std::bad_alloc`）；内部多申请 `al - 1 + sizeof(void*)` 字节，把原始块地址存在用户地址前一个指针槽中，`Free(ptr, al)` 据此找回原始块。
-- 线程安全：页申请由 `_allocatorMutex` 保护，空闲树由 `_freeMemoryMutex` 保护，可跨线程调用。
+- 线程安全：每个线程各自持有从 `MemoryTreePool` 领取的一棵空闲树（`thread_local` 缓存，`Ptr` 析构时归还池中），树内 `Alloc / Free / Clear` 由各自的 `_mutex` 保护；新页申请由 `_allocatorMutex` 保护，池的领取 / 归还由 `MemoryTreePool::_mutex` 保护。可跨线程调用。
 - 通常不需要直接调用：调试堆启用后 `new/delete` 自动经过它。显式接口用于宿主自持 `MemoryManager`、绕开全局 `new` 的场景（见示例）。
 
 **使用示例**
