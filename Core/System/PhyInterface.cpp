@@ -87,7 +87,6 @@ namespace SpaceZ_3D
         Bound bound(min, max);
         auto broadPairs = _broadPhase.BoundOverlap(bound, layer);
 
-        mutex objLock;
         mutex ansLock;
         vector<ColliderHandle> ans;
         _threadPool.Reset(broadPairs.size());
@@ -96,11 +95,8 @@ namespace SpaceZ_3D
             auto& p = bp;
             _threadPool.Run([&]()
             {
-                ConvexState curr;
-                {
-                    lock_guard<mutex> guard(objLock);
-                    curr = CreateShape(p.first);
-                }
+                ConvexState curr = CreateShape(p.first);
+
                 if(!curr)
                     return;
 
@@ -127,7 +123,6 @@ namespace SpaceZ_3D
             return Intersects(l, layer) && ray.IsIntersect(b);
         });
 
-        mutex objLock;
         mutex ansLock;
         vector<pair<ColliderHandle, RayHit>> ans;
         _threadPool.Reset(broadPairs.size());
@@ -136,11 +131,8 @@ namespace SpaceZ_3D
             auto& p = bp;
             _threadPool.Run([&]()
             {
-                ConvexState curr;
-                {
-                    lock_guard<mutex> guard(objLock);
-                    curr = CreateShape(p.first);
-                }
+                ConvexState curr = CreateShape(p.first);
+
                 if(!curr)
                     return;
 
@@ -187,7 +179,6 @@ namespace SpaceZ_3D
             return Intersects(l, layer) && ray.IsIntersect(b);
         });
 
-        mutex objLock;
         atomic<bool> ans(false);
         _threadPool.Reset(broadPairs.size());
         for(auto& bp : broadPairs)
@@ -195,11 +186,8 @@ namespace SpaceZ_3D
             auto& p = bp;
             _threadPool.Run([&]()
             {
-                ConvexState curr;
-                {
-                    lock_guard<mutex> guard(objLock);
-                    curr = CreateShape(p.first);
-                }
+                ConvexState curr = CreateShape(p.first);
+
                 if(!curr)
                     return;
 
